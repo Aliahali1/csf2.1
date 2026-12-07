@@ -96,9 +96,16 @@ tr:last-child td{border-bottom:0}
     <tbody id="rows"></tbody>
   </table></div>
 
-  <h2>نسبة الإجابة الصحيحة لكل سؤال</h2>
-  <p class="note">من المحاولة الأولى، للمجموعة التجريبية فقط (الأسئلة الأقل من 50% باللون الوردي).</p>
-  <div class="qgrid" id="qgrid"></div>
+  <h2>الإتقان لكل ناتج تعلم</h2>
+  <p class="note">متوسط إتقان الطالبات في المجموعة التجريبية (من ورقة Solo_Attempts). الأقل من 80% باللون الوردي.</p>
+  <div class="qgrid" id="mgrid"></div>
+
+  <h2>تحليل الأسئلة</h2>
+  <p class="note">من المحاولة الأولى فقط (ورقة Questions_Analytics). الصعوبة = نسبة الطالبات اللواتي أجبن صحيحًا.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>السؤال</th><th>الناتج</th><th>الصعوبة</th><th>النسبة</th><th>أكثر خيار خاطئ</th><th>الزمن (ث)</th></tr></thead>
+    <tbody id="qrows"></tbody>
+  </table></div>
 </main>
 
 <script>
@@ -106,7 +113,8 @@ tr:last-child td{border-bottom:0}
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxAakG-O6W3YsOSMMPkkLqB3V5Q04z9KYPW0zEuVh0uKxDPeaWXO5WZXZptl00ErUjj/exec';
 
 const $ = id => document.getElementById(id);
-let ALL = [];
+let ALL = [], SOLO = [], ANALYTICS = [];
+const OUTCOME_NAMES = {O1:'النماذج والأسواق',O2:'التسوق في المتجر',O3:'الحساب والشحن والطلب',O4:'التقنيات وطرق الدفع',O5:'كشف الاحتيال',O6:'إشارات الثقة والاتصال الآمن'};
 let PIN = '';
 
 function isExp(r){ return /experimental|تجريبي/i.test(r.group); }
@@ -119,6 +127,7 @@ async function load(pin){
   const j = await res.json();
   if(j.result === 'denied') throw new Error('denied');
   if(j.result !== 'ok') throw new Error('server');
+  SOLO = j.solo || []; ANALYTICS = j.analytics || [];
   return j.rows || [];
 }
 
@@ -189,20 +198,34 @@ function renderRows(){
   });
 }
 
-function renderQuestions(){
-  const E=ALL.filter(r=>isExp(r)&&r.answers);
-  const g=$('qgrid'); g.innerHTML='';
+function renderMastery(){
+  const g=$('mgrid'); g.innerHTML='';
+  const E=SOLO.filter(isExp);
   if(!E.length){g.innerHTML='<p class="muted">لا توجد بيانات بعد.</p>';return}
-  for(let i=1;i<=25;i++){
-    const vals=E.map(r=>r.answers[i]).filter(v=>v===0||v===1);
-    const p=vals.length?Math.round(mean(vals)*100):0;
-    const row=document.createElement('div');row.className='qrow';
-    row.innerHTML=`<span>س${i}</span><div class="qbar"><span class="${p<50?'low':''}" style="width:${p}%"></span></div><span>${p}%</span>`;
+  Object.keys(OUTCOME_NAMES).forEach(o=>{
+    const vals=E.map(r=>r.mastery&&r.mastery[o]).filter(v=>typeof v==='number');
+    const p=vals.length?Math.round(mean(vals)):0;
+    const row=document.createElement('div');row.className='qrow';row.style.gridTemplateColumns='60px 1fr 150px';
+    row.innerHTML=`<span>${o}</span><div class="qbar"><span class="${p<80?'low':''}" style="width:${p}%"></span></div><span></span>`;
+    row.lastChild.textContent=`${p}% — ${OUTCOME_NAMES[o]}`;
     g.appendChild(row);
-  }
+  });
 }
 
-function render(){renderCards();renderRows();renderQuestions()}
+function renderAnalytics(){
+  const body=$('qrows'); body.innerHTML='';
+  if(!ANALYTICS.length){body.innerHTML='<tr><td colspan="6" class="muted">لا توجد بيانات بعد.</td></tr>';return}
+  ANALYTICS.forEach(a=>{
+    const tr=document.createElement('tr');
+    const wrong=a.topWrong?`${a.topWrong} (${a.topWrongN})`:'—';
+    [`س${a.id}`,a.outcome,a.level,Math.round(a.p*100)+'% ('+a.ok+'/'+a.n+')',wrong,a.avgTime===''?'—':a.avgTime].forEach(v=>{
+      const td=document.createElement('td');td.textContent=v;tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+function render(){renderCards();renderRows();renderMastery();renderAnalytics()}
 ['f-group','f-class'].forEach(id=>$(id).addEventListener('change',renderRows));
 $('f-q').addEventListener('input',renderRows);
 
