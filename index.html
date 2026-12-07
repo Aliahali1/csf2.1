@@ -68,7 +68,7 @@ fieldset{border:0;margin:18px 0 0;padding:0}
 .opt:hover:not(:disabled){border-color:var(--ink3)}
 .opt.ok{background:#DDF6EA;border-color:var(--ok)}.opt.ok .k{background:var(--ok);color:#fff}
 .opt.no{background:#FBE0E6;border-color:var(--bad)}.opt.no .k{background:var(--bad);color:#fff}
-.opt:disabled{cursor:default}
+.opt:disabled{cursor:default}.opt.picked{background:#FFF1D6;border-color:var(--gold)}.opt.picked .k{background:var(--gold);color:var(--ink)}
 .fb{margin-top:14px;padding:14px 16px;border-radius:14px;font-size:16.5px;display:none}
 .fb.on{display:block}
 .fb.good{background:#DDF6EA;border:2px solid var(--ok)}
@@ -129,7 +129,7 @@ fieldset{border:0;margin:18px 0 0;padding:0}
     </fieldset>
     <ul class="rules">
       <li>يظهر السؤال أولًا، وبعد 3 ثوانٍ تظهر الإجابات.</li>
-      <li>لكِ محاولتان في كل سؤال. إذا أخطأتِ في الأولى تظهر لكِ ملاحظة تساعدكِ ثم تختارين من جديد.</li>
+      <li>لكِ محاولة واحدة في كل سؤال، ولا تظهر الإجابة الصحيحة أثناء اللعب.</li>
       <li>في النهاية ترين درجتكِ من 25، وأين أخطأتِ وأين أصبتِ.</li>
     </ul>
     <p class="err" id="setup-err" role="alert"></p>
@@ -139,7 +139,7 @@ fieldset{border:0;margin:18px 0 0;padding:0}
 
 <!-- 2) السؤال -->
 <section class="screen" id="s-play" aria-live="off">
-  <div class="hud"><span id="h-q">سؤال 1 من 25</span><span>التتابع <b id="h-streak">0</b></span></div>
+  <div class="hud"><span id="h-q">سؤال 1 من 25</span><span></span></div>
   <div class="bar" id="bar" aria-hidden="true"></div>
   <div class="qcard">
     <span class="phase" id="q-phase"></span>
@@ -159,10 +159,10 @@ fieldset{border:0;margin:18px 0 0;padding:0}
     <div class="big" id="r-score"></div>
     <div id="r-line" style="color:var(--paper2)"></div>
   </div>
-  <div class="tally">
-    <div class="a"><b id="t-first">0</b>صحيحة من الأولى</div>
-    <div class="b"><b id="t-second">0</b>صحيحة من الثانية</div>
-    <div class="c"><b id="t-wrong">0</b>لم تُصب</div>
+  <div class="tally" style="grid-template-columns:repeat(2,1fr)">
+    <div class="a"><b id="t-first">0</b>إجابة صحيحة</div>
+    <span id="t-second" class="hidden"></span>
+    <div class="c"><b id="t-wrong">0</b>إجابة خاطئة</div>
   </div>
   <div class="sec"><h2>أين أخطأتِ وأين أصبتِ</h2><ul class="rev" id="r-rev"></ul></div>
   <div class="sec"><h2>تمكّنكِ من نواتج الوحدة</h2><div id="r-out"></div></div>
@@ -202,7 +202,7 @@ const QUESTIONS = [{"id":1,"oc":"O1","pg":"ص99","q":"تقول لمى: «سمع�
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxAakG-O6W3YsOSMMPkkLqB3V5Q04z9KYPW0zEuVh0uKxDPeaWXO5WZXZptl00ErUjj/exec';
 const GROUP = 'Experimental Group (تجريبية)';
 const DELAY_MS = 3000;          // مدة ظهور السؤال وحده قبل الإجابات
-const MAX_ATTEMPTS = 2;
+const MAX_ATTEMPTS = 1;         // محاولة واحدة بلا تغذية راجعة أثناء اللعب
 const LETTERS = ['أ','ب','ج','د'];
 const PHASES = [
   ['بوابة المحققة',[1,2,3]],['ملف المتجر',[4,5,6]],['تحقيق السوق',[7,8,9]],['تجربة التسوق',[10,11,12,13,14]],
@@ -235,7 +235,7 @@ function buildBar(){bar.innerHTML='';QUESTIONS.forEach(()=>bar.appendChild(docum
 function paintBar(){
   [...bar.children].forEach((el,k)=>{
     const q=QUESTIONS[k],r=S.rec[q.id];
-    el.className = r&&r.done ? (r.first?'ok':r.final?'rec':'no') : (k===S.i?'now':'');
+    el.className = r&&r.done ? 'ok' : (k===S.i?'now':'');
   });
 }
 
@@ -258,8 +258,7 @@ function loadQuestion(){
   S.attempt=1; S.locked=true; S.opts=shuffle(q.o.map((t,k)=>({t,ok:k===q.c})));
   S.rec[q.id]={attempts:[],first:false,final:false,done:false,timeSec:0};
   $('h-q').textContent=`سؤال ${S.i+1} من ${QUESTIONS.length}`;
-  $('h-streak').textContent=S.streak;
-  $('q-phase').textContent=phaseOf(q.id);
+    $('q-phase').textContent=phaseOf(q.id);
   $('q-text').textContent=q.q;
   $('q-opts').classList.add('hidden'); $('q-opts').innerHTML='';
   const fb=$('q-fb'); fb.className='fb'; fb.innerHTML='';
@@ -288,37 +287,13 @@ function choose(btn){
   if(S.locked) return; S.locked=true;
   const q=QUESTIONS[S.i], r=S.rec[q.id], ok=btn.dataset.ok==='1';
   const t=r1((Date.now()-S.shownAt)/1000);
-  r.attempts.push({no:S.attempt,pos:btn.querySelector('.k').textContent,text:btn.lastChild.textContent,ok,sec:t});
-  r.timeSec=r1(r.timeSec+t);
-  const fb=$('q-fb'), next=$('q-next'), all=[...document.querySelectorAll('#q-opts .opt')];
-  const note=(h,txt,cls)=>{fb.className='fb on '+cls;fb.innerHTML='';const s=document.createElement('strong');s.textContent=h;const p=document.createElement('span');p.textContent=txt;fb.append(s,p)};
-  all.forEach(b=>{if(b!==btn||ok)b.disabled=true});
-
-  if(ok){
-    btn.classList.add('ok'); all.forEach(b=>b.disabled=true);
-    r.final=true; r.first=(S.attempt===1); r.done=true;
-    if(r.first) S.streak++; else S.streak=0;
-    note(r.first?(S.streak>=3?`إصابة من أول مرة، وتتابع ${S.streak}!`:'إجابة صحيحة من أول مرة!'):'أحسنتِ، صحّحتِ إجابتكِ.',q.e,'good');
-    next.textContent=S.i===QUESTIONS.length-1?'عرض النتيجة':'التالي'; next.onclick=advance;
-    finishQuestion(q);
-  }else if(S.attempt<MAX_ATTEMPTS){
-    btn.classList.add('no'); btn.disabled=true; S.streak=0; $('h-streak').textContent=0;
-    note('ليست هذه الإجابة، ولكِ محاولة أخرى.',`ارجعي إلى ${q.pg} في الكتاب (${OUT[q.oc]})، ثم اختاري إجابة مختلفة.`,'miss');
-    next.textContent='حاولي مرة أخرى'; next.onclick=()=>{
-      S.attempt=2; fb.className='fb'; fb.innerHTML=''; next.classList.add('hidden');
-      all.forEach(b=>{if(!b.classList.contains('no'))b.disabled=false});
-      S.locked=false; S.shownAt=Date.now();
-      const f=all.find(b=>!b.disabled); if(f) f.focus();
-    };
-  }else{
-    btn.classList.add('no'); all.forEach(b=>{b.disabled=true;if(b.dataset.ok==='1')b.classList.add('ok')});
-    r.final=false; r.first=false; r.done=true; S.streak=0;
-    note('انتهت المحاولتان. الإجابة الصحيحة باللون الأخضر.',q.e,'final');
-    next.textContent=S.i===QUESTIONS.length-1?'عرض النتيجة':'التالي'; next.onclick=advance;
-    finishQuestion(q);
-  }
-  paintBar(); $('h-streak').textContent=S.streak;
-  next.classList.remove('hidden'); next.focus();
+  r.attempts.push({no:1,pos:btn.querySelector('.k').textContent,text:btn.lastChild.textContent,ok,sec:t});
+  r.timeSec=t; r.first=ok; r.final=ok; r.done=true;
+  // بلا تغذية راجعة: اختيار محايد ثم الانتقال تلقائيًا
+  document.querySelectorAll('#q-opts .opt').forEach(b=>{b.disabled=true});
+  btn.classList.add('picked');
+  finishQuestion(q); paintBar();
+  setTimeout(advance,450);
 }
 function finishQuestion(q){
   post(Object.assign({action:'answer',sessionId:S.sid,groupType:GROUP,studentName:S.name,studentClass:S.cls},recPayload(q)));
@@ -339,17 +314,17 @@ function mastery(){
 function showResult(){
   clearTimeout(S.timer);
   const R=QUESTIONS.map(q=>S.rec[q.id]);
-  const first=R.filter(r=>r.first).length, second=R.filter(r=>!r.first&&r.final).length, wrong=R.length-first-second;
-  const score=first+second*0.5;
+  const first=R.filter(r=>r.first).length, second=0, wrong=R.length-first;
+  const score=first;
   $('r-name').textContent=`${S.name} · ${S.cls}`;
   $('r-score').innerHTML=''; $('r-score').append(String(score).replace('.5','.5'),Object.assign(document.createElement('small'),{textContent:' / 25'}));
   $('r-title').textContent = score>=22?'محققة ماسية':score>=18?'محققة ذهبية':score>=13?'محققة فضية':'محققة متدرّبة';
-  $('r-line').textContent='الصحيحة من الأولى تحسب بدرجة، ومن الثانية بنصف درجة.';
+  $('r-line').textContent='لكل إجابة صحيحة درجة واحدة.';
   $('t-first').textContent=first; $('t-second').textContent=second; $('t-wrong').textContent=wrong;
 
   const ul=$('r-rev'); ul.innerHTML='';
   QUESTIONS.forEach((q,k)=>{
-    const r=S.rec[q.id], st=r.first?'ok':r.final?'rec':'no', label=r.first?'صحيحة':r.final?'من المحاولة الثانية':'خاطئة';
+    const r=S.rec[q.id], st=r.first?'ok':r.final?'rec':'no', label=r.first?'صحيحة':'خاطئة';
     const li=document.createElement('li'), d=document.createElement('details'), sm=document.createElement('summary');
     const n=document.createElement('span'); n.className='n '+st; n.textContent=k+1;
     const t=document.createElement('span'); t.className='t'; t.textContent=q.q;

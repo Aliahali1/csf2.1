@@ -159,7 +159,7 @@ tr.dt td{background:var(--ink-2);padding:12px 16px}
 
   <section class="blk" id="s-students">
     <h2>تحليل الطالبات</h2>
-    <p class="note">اضغطي على اسم الطالبة لترين ملفها: السؤال، الصحة، الزمن، عدد المحاولات، الإجابات، والإتقان. الدرجة: 1 للصحيحة من الأولى و0.5 للصحيحة من الثانية. التحصيل: الصحيحة بعد المحاولتين ÷ 25.</p>
+    <p class="note">اضغطي على اسم الطالبة لترين ملفها: السؤال، الصحة، الزمن، عدد المحاولات، الإجابات، والإتقان. محاولة واحدة لكل سؤال، والدرجة 1 لكل إجابة صحيحة.</p>
     <div class="filters">
       <select id="f-class" aria-label="الفصل"><option value="">كل الفصول</option></select>
       <input id="f-q" type="search" placeholder="ابحثي بالاسم" aria-label="بحث بالاسم">
@@ -239,8 +239,8 @@ function renderCards(){
   const S=D.students, box=$('cards'); box.innerHTML='';
   const card=(cls,title,big,small)=>{const c=el('div','card '+cls);c.appendChild(el('h3','',title));c.appendChild(el('div','n',big));c.appendChild(el('small','',small));return c};
   box.appendChild(card('exp','طالبات أنهين اللعبة',String(S.length),CLASSES.map(c=>c+': '+S.filter(r=>r.cls===c).length).join(' — ')));
-  box.appendChild(card('exp','متوسط الدرجة',S.length?r1(mean(S.map(r=>r.score)))+' / 25':'—','1 للأولى، 0.5 للثانية'));
-  box.appendChild(card('','متوسط التحصيل',S.length?r1(mean(S.map(r=>r.achv)))+'%':'—','بعد المحاولتين'));
+  box.appendChild(card('exp','متوسط الدرجة',S.length?r1(mean(S.map(r=>r.score)))+' / 25':'—','محاولة واحدة لكل سؤال'));
+  box.appendChild(card('','متوسط التحصيل',S.length?r1(mean(S.map(r=>r.achv)))+'%':'—','نسبة الإجابات الصحيحة'));
   const hard=D.analytics.filter(a=>a.n)[0];
   box.appendChild(card('','أصعب سؤال',hard?'س'+hard.qid:'—',hard?`صحيحة من الأولى ${hard.firstPct}%`:'لا بيانات بعد'));
 }
