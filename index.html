@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سوق الأمان — لعبة المهارات الرقمية</title>
+<meta name="description" content="لعبة تعليمية في التعاملات الرقمية والتجارة الإلكترونية لطالبات الصف الثالث المتوسط">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#10262E;
+  --ink-2:#193842;
+  --ink-3:#24505C;
+  --linen:#F6ECD9;
+  --linen-2:#EADBBE;
+  --saffron:#F5B335;
+  --hibiscus:#D8376B;
+  --mint:#6FD3B5;
+  --peri:#8C9BFF;
+  --ok:#1F9D6B;
+  --bad:#C62F4F;
+  --display:'Lalezar','Segoe UI','Tahoma',sans-serif;
+  --body:'IBM Plex Sans Arabic','Segoe UI','Tahoma',sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;
+  font-family:var(--body);color:var(--linen);
+  background:
+    radial-gradient(60% 40% at 80% 0%,rgba(245,179,53,.16),transparent 70%),
+    radial-gradient(50% 40% at 10% 100%,rgba(216,55,107,.14),transparent 70%),
+    var(--ink);
+  line-height:1.7;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- lantern string ---------- */
+.lanterns{display:flex;justify-content:space-around;max-width:760px;margin:0 auto;padding:0 12px;pointer-events:none}
+.lantern{width:20px;display:flex;flex-direction:column;align-items:center}
+.lantern i{display:block;width:2px;background:var(--ink-3)}
+.lantern b{display:block;width:20px;height:28px;border-radius:10px 10px 6px 6px;background:var(--saffron);box-shadow:0 0 18px 4px rgba(245,179,53,.45)}
+.lantern:nth-child(2n) b{background:var(--hibiscus);box-shadow:0 0 18px 4px rgba(216,55,107,.4)}
+.lantern:nth-child(3n) b{background:var(--mint);box-shadow:0 0 18px 4px rgba(111,211,181,.35)}
+.lantern:nth-child(1) i{height:18px}.lantern:nth-child(2) i{height:34px}.lantern:nth-child(3) i{height:12px}
+.lantern:nth-child(4) i{height:28px}.lantern:nth-child(5) i{height:16px}.lantern:nth-child(6) i{height:36px}.lantern:nth-child(7) i{height:22px}
+
+.app{max-width:760px;margin:0 auto;padding:8px 16px 48px}
+.screen{display:none}
+.screen.on{display:block}
+
+/* ---------- HUD ---------- */
+.hud{
+  position:sticky;top:0;z-index:20;
+  display:none;align-items:center;gap:12px;
+  margin:0 -16px 18px;padding:10px 16px;
+  background:rgba(16,38,46,.94);backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--ink-3);
+}
+.hud.on{display:flex}
+.hud-level{flex:1;min-width:0}
+.hud-level strong{font-family:var(--display);font-weight:400;font-size:18px;color:var(--saffron);display:block;line-height:1.2}
+.bar{height:8px;border-radius:99px;background:var(--ink-3);overflow:hidden;margin-top:4px}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--saffron),var(--mint));border-radius:99px;transition:width .5s ease}
+.chip{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--ink-2);border:1px solid var(--ink-3);font-weight:600;font-size:14px;white-space:nowrap}
+.chip svg{width:16px;height:16px}
+.chip.bump{animation:bump .4s ease}
+@keyframes bump{40%{transform:scale(1.18);border-color:var(--saffron)}}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--ink-3);background:var(--ink-2);display:grid;place-items:center;padding:0}
+.icon-btn svg{width:18px;height:18px}
+svg.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- setup ---------- */
+.hero{text-align:center;padding:30px 0 8px}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(56px,16vw,104px);line-height:1;margin:0;color:var(--saffron);text-shadow:0 4px 0 var(--hibiscus)}
+.hero p{max-width:34ch;margin:16px auto 0;font-size:18px;color:var(--linen-2)}
+.panel{background:var(--linen);color:var(--ink);border-radius:20px;padding:24px;margin-top:26px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px 14px;border-radius:12px;border:2px solid var(--linen-2);background:#fff;font:inherit;color:var(--ink)}
+.field input:focus,.field select:focus{border-color:var(--hibiscus);outline:none}
+.err{color:var(--bad);font-weight:600;min-height:1.6em;margin:0 0 8px}
+.btn{display:inline-block;width:100%;padding:14px 22px;border:0;border-radius:14px;background:var(--hibiscus);color:#fff;font-weight:700;font-size:18px;box-shadow:0 5px 0 #96234A;transition:transform .1s,box-shadow .1s}
+.btn:hover{background:#E04476}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #96234A}
+.btn.alt{background:var(--saffron);color:var(--ink);box-shadow:0 5px 0 #B5801B}
+.btn.alt:hover{background:#FFC24E}
+.btn.alt:active{box-shadow:0 1px 0 #B5801B}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px;text-align:center;font-size:14px;color:var(--linen-2)}
+.rules div{padding:10px 6px;border:1px dashed var(--ink-3);border-radius:12px}
+.rules svg{width:22px;height:22px;display:block;margin:0 auto 4px;color:var(--saffron)}
+
+/* ---------- map ---------- */
+.map-title{font-family:var(--display);font-weight:400;font-size:32px;margin:6px 0 2px;color:var(--saffron)}
+.map-sub{margin:0 0 18px;color:var(--linen-2)}
+.stalls{display:grid;gap:18px;position:relative}
+.stall{display:block;width:100%;text-align:right;padding:0;border:0;background:none;border-radius:18px}
+.stall .awn{height:34px;border-radius:14px 14px 0 0;position:relative;
+  background:repeating-linear-gradient(90deg,var(--c) 0 26px,var(--linen) 26px 52px)}
+.stall .awn::after{content:"";position:absolute;inset:auto 0 -9px 0;height:10px;
+  background:radial-gradient(circle at 13px 0,var(--c) 12px,transparent 13px) 0 0/26px 10px repeat-x,
+             radial-gradient(circle at 39px 0,var(--linen) 12px,transparent 13px) 0 0/52px 10px repeat-x;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.2))}
+.stall .body{display:flex;align-items:center;gap:14px;padding:20px 16px 16px;background:var(--ink-2);border:1px solid var(--ink-3);border-top:0;border-radius:0 0 18px 18px;min-height:96px}
+.stall .ico{width:52px;height:52px;border-radius:14px;background:var(--c);color:var(--ink);display:grid;place-items:center;flex:none}
+.stall .ico svg{width:28px;height:28px}
+.stall h3{font-family:var(--display);font-weight:400;font-size:24px;margin:0;line-height:1.2}
+.stall p{margin:0;font-size:14px;color:var(--linen-2)}
+.stall .state{margin-inline-start:auto;font-weight:700;font-size:14px;padding:6px 12px;border-radius:99px;background:var(--ink-3);white-space:nowrap}
+.stall.open{cursor:pointer}
+.stall.open .body{border-color:var(--c)}
+.stall.open .state{background:var(--c);color:var(--ink)}
+.stall.open:hover .body{background:var(--ink-3)}
+.stall.locked{opacity:.5;cursor:not-allowed}
+.stall.done .state{background:transparent;padding:0}
+.mini-stamp{width:64px;height:64px;border-radius:50%;border:3px solid var(--c);color:var(--c);display:grid;place-items:center;transform:rotate(-12deg);position:relative}
+.mini-stamp::before{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed var(--c)}
+.mini-stamp svg{width:26px;height:26px}
+
+/* ---------- play ---------- */
+.crumbs{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;color:var(--linen-2);font-weight:600}
+.pips{display:flex;gap:6px}
+.pips span{width:26px;height:8px;border-radius:99px;background:var(--ink-3)}
+.pips span.now{background:var(--saffron)}
+.pips span.ok{background:var(--mint)}
+.pips span.no{background:var(--hibiscus)}
+.qcard{background:var(--linen);color:var(--ink);border-radius:22px;padding:22px 20px;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+.tag{display:inline-block;margin:0 0 10px;padding:3px 12px;border-radius:99px;background:var(--ink);color:var(--saffron);font-weight:600;font-size:13px}
+.tag.rev{background:var(--peri);color:var(--ink)}
+.q{font-size:clamp(18px,4.6vw,22px);font-weight:700;line-height:1.75;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{width:100%;text-align:right;padding:13px 16px;border-radius:14px;border:2px solid var(--linen-2);background:#fff;color:var(--ink);font-weight:500;font-size:16px;display:flex;gap:12px;align-items:flex-start;transition:transform .12s,border-color .12s,background .12s}
+.opt .k{flex:none;width:28px;height:28px;border-radius:8px;background:var(--linen-2);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt:hover:not([disabled]){border-color:var(--hibiscus);transform:translateX(-3px)}
+.opt.ok{background:#DDF5EA;border-color:var(--ok)}
+.opt.ok .k{background:var(--ok);color:#fff}
+.opt.no{background:#FBE0E6;border-color:var(--bad)}
+.opt.no .k{background:var(--bad);color:#fff}
+.opt.gone{opacity:.28;text-decoration:line-through}
+.opt[disabled]{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;display:none;font-weight:500}
+.fb.on{display:block}
+.fb.good{background:#DDF5EA;border:2px solid var(--ok)}
+.fb.miss{background:#FFF1D1;border:2px solid var(--saffron)}
+.fb strong{display:block;font-size:17px;margin-bottom:2px}
+.row{display:flex;gap:10px;margin-top:16px;align-items:stretch}
+.row .btn{width:auto;flex:1}
+.hint{flex:none;padding:0 16px;border-radius:14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;display:flex;gap:8px;align-items:center}
+.hint svg{width:18px;height:18px}
+.hint[disabled]{opacity:.4;cursor:not-allowed}
+.hidden{display:none!important}
+
+/* ---------- station complete ---------- */
+.center{text-align:center}
+.stamp-wrap{display:grid;place-items:center;padding:16px 0 6px}
+.stamp{width:170px;height:170px;border-radius:50%;border:6px solid var(--c);color:var(--c);display:grid;place-items:center;position:relative;transform:rotate(-10deg);background:rgba(255,255,255,.04)}
+.stamp::before{content:"";position:absolute;inset:9px;border-radius:50%;border:2px dashed var(--c)}
+.stamp svg{width:64px;height:64px}
+.stamp.slam{animation:slam .55s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes slam{0%{transform:scale(2.4) rotate(14deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-10deg);opacity:1}}
+.stars{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.stars svg{width:30px;height:30px;color:var(--ink-3)}
+.stars svg.on{color:var(--saffron);fill:var(--saffron)}
+.big{font-family:var(--display);font-weight:400;font-size:34px;margin:6px 0;color:var(--saffron)}
+.muted{color:var(--linen-2)}
+
+/* ---------- final ---------- */
+.rank{font-family:var(--display);font-weight:400;font-size:clamp(34px,9vw,52px);color:var(--saffron);margin:4px 0;line-height:1.2}
+.score-big{font-family:var(--display);font-weight:400;font-size:84px;line-height:1;color:var(--linen)}
+.score-big small{font-size:28px;color:var(--linen-2)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.facts div{background:var(--ink-2);border:1px solid var(--ink-3);border-radius:14px;padding:12px 6px}
+.facts b{display:block;font-family:var(--display);font-weight:400;font-size:28px;color:var(--mint);line-height:1.2}
+.facts span{font-size:13px;color:var(--linen-2)}
+.passport{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px 0 18px}
+.passport .mini-stamp{width:70px;height:70px}
+.status{font-size:14px;color:var(--linen-2);margin-top:12px}
+
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+
+@media (max-width:480px){
+  .hud{gap:8px}
+  .chip{padding:4px 8px}
+  .stall .state{display:none}
+  .stall.open .state{display:block}
+  .rules{grid-template-columns:1fr}
+  .hint span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="lanterns" aria-hidden="true">
+  <div class="lantern"><i></i><b></b></div><div class="lantern"><i></i><b></b></div><div class="lantern"><i></i><b></b></div>
+  <div class="lantern"><i></i><b></b></div><div class="lantern"><i></i><b></b></div><div class="lantern"><i></i><b></b></div>
+  <div class="lantern"><i></i><b></b></div>
+</div>
+
+<main class="app">
+
+  <!-- HUD -->
+  <div class="hud" id="hud">
+    <div class="hud-level">
+      <strong id="hud-title">مستكشفة</strong>
+      <div class="bar" role="progressbar" aria-label="تقدم المستوى" aria-valuemin="0" aria-valuemax="100" id="hud-bar-wrap"><span id="hud-bar"></span></div>
+    </div>
+    <div class="chip" id="chip-xp" title="النقاط"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg><span id="hud-xp">0</span></div>
+    <div class="chip" id="chip-streak" title="الإجابات الصحيحة المتتالية"><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg><span id="hud-streak">0</span></div>
+    <button class="icon-btn" id="sound-btn" aria-label="كتم الصوت" aria-pressed="false">
+      <svg class="i" viewBox="0 0 24 24" id="sound-on"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>
+      <svg class="i hidden" viewBox="0 0 24 24" id="sound-off"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
+    </button>
+  </div>
+
+  <!-- SETUP -->
+  <section class="screen on" id="screen-setup">
+    <div class="hero">
+      <h1>سوق الأمان</h1>
+      <p>مرّي على خمسة أركان، أجيبي عن 25 سؤالًا، واجمعي أختام السوق.</p>
+    </div>
+    <div class="panel">
+      <div class="field">
+        <label for="student-name">اسم الطالبة الثلاثي</label>
+        <input type="text" id="student-name" autocomplete="off" placeholder="اكتبي اسمكِ هنا">
+      </div>
+      <div class="field">
+        <label for="student-class">الفصل الدراسي</label>
+        <select id="student-class">
+          <option value="">اختاري الفصل</option>
+          <option value="ثالث 1">ثالث 1</option>
+          <option value="ثالث 2">ثالث 2</option>
+          <option value="ثالث 4">ثالث 4</option>
+          <option value="ثالث 7">ثالث 7</option>
+          <option value="ثالث 8">ثالث 8</option>
+        </select>
+      </div>
+      <p class="err" id="setup-err" role="alert"></p>
+      <button class="btn" id="start-btn">ادخلي السوق</button>
+    </div>
+    <div class="rules">
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>كل إجابة صحيحة تمنحكِ نقاطًا</div>
+      <div><svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>التتابع الصحيح يضاعف المكافأة</div>
+      <div><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>الخطأ فرصة: اقرئي التوضيح ثم اضغطي «فهمت»</div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="screen-map">
+    <h2 class="map-title">خريطة السوق</h2>
+    <p class="map-sub" id="map-sub">افتحي الركن الأول لتبدئي.</p>
+    <div class="stalls" id="stalls"></div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="screen-play">
+    <div class="crumbs"><span id="crumb-name"></span><div class="pips" id="pips" aria-hidden="true"></div></div>
+    <div class="qcard">
+      <span class="tag" id="q-tag"></span>
+      <h2 class="q" id="q-text"></h2>
+      <div class="opts" id="q-opts"></div>
+      <div class="fb" id="q-fb" aria-live="polite"></div>
+      <div class="row">
+        <button class="hint" id="hint-btn" aria-label="تلميح: حذف إجابتين خاطئتين">
+          <svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg>
+          <span>تلميح</span><b id="hint-left">3</b>
+        </button>
+        <button class="btn alt hidden" id="next-btn">التالي</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATION DONE -->
+  <section class="screen center" id="screen-station">
+    <div class="stamp-wrap"><div class="stamp" id="stamp"></div></div>
+    <p class="muted" id="st-kicker"></p>
+    <div class="big" id="st-title"></div>
+    <div class="stars" id="st-stars" aria-hidden="true"></div>
+    <p id="st-msg" class="muted"></p>
+    <button class="btn alt" id="st-next">العودة إلى الخريطة</button>
+  </section>
+
+  <!-- FINAL -->
+  <section class="screen center" id="screen-final">
+    <p class="muted" id="f-name" style="margin-top:28px"></p>
+    <div class="rank" id="f-rank"></div>
+    <div class="score-big"><span id="f-score">0</span><small> / 25</small></div>
+    <p class="muted">إجابات صحيحة من المحاولة الأولى</p>
+    <div class="passport" id="f-passport"></div>
+    <div class="facts">
+      <div><b id="f-xp">0</b><span>نقطة</span></div>
+      <div><b id="f-streak">0</b><span>أطول تتابع</span></div>
+      <div><b id="f-hints">0</b><span>تلميحات مستخدمة</span></div>
+    </div>
+    <p class="status" id="f-status">تم إرسال نتيجتكِ إلى المعلمة. يمكنكِ إغلاق الصفحة الآن.</p>
+  </section>
+
+</main>
+
+<script>
+/* ======================================================
+   سوق الأمان — لعبة المجموعة التجريبية (مع التلعيب)
+   نفس الأسئلة الـ25 في تطبيق المجموعة الضابطة
+   ====================================================== */
+
+// ضعي رابط Google Apps Script (نفس الرابط المستخدم في تطبيق المجموعة الضابطة)
+const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+const GROUP_TYPE = 'Experimental Group (تجريبية)';
+
+const QUESTIONS = [
+{id:1, q:"تُعرف التجارة الإلكترونية (E-Commerce) في المنهج الدراسي بأنها تنفيذ كلي أو جزئي للتعاملات التجارية باستخدام:", o:["البريد العادي والدفع النقدي حصراً","شبكة الإنترنت والتقنيات الرقمية","الأقراص المدمجة والوسائط المادية","الفاكس والرسائل النصية التلفزيونية"], c:1, e:"التجارة الإلكترونية تتم عبر الإنترنت والتقنيات الرقمية، سواء كانت العملية كلها أو بعضها."},
+{id:2, q:"أحد الأنظمة الأساسية التي تعتمد عليها المتاجر الإلكترونية لإدارة وتتبع المخزون والعمليات هو نظام:", o:["إدارة موارد الشركة (ERP)","مكافح البرمجيات الخبيثة","المترجم البرمجي في بايثون","أداة SmartScreen"], c:0, e:"نظام ERP يربط المخزون والطلبات والعمليات في مكان واحد، وهذا ما يحتاجه المتجر لإدارة عمله."},
+{id:3, q:"أيٌّ مما يلي يُعد من أبرز مزايا التجارة الإلكترونية للمستهلك؟", o:["إمكانية معاينة فحص السلعة ماديًا قبل الشراء","توفير وقت التسوق والتوصيل للمنزل والمقارنة","إلغاء رسوم الشحن والضرائب نهائياً","عدم الحاجة لوسائل دفع إلكترونية"], c:1, e:"من أبرز المزايا توفير الوقت وسهولة المقارنة بين الأسعار والتوصيل إلى المنزل. أما معاينة السلعة ماديًا فهي من سلبياتها."},
+{id:4, q:"يُعبر نموذج التعامل التجاري الذي تُباع فيه المنتجات من شركة مباشرة إلى مستهلك نهائي عن نموذج:", o:["B2B (شركة إلى شركة)","B2C (شركة إلى مستهلك)","C2C (مستهلك إلى مستهلك)","G2B (حكومة إلى شركة)"], c:1, e:"B2C تعني Business to Consumer: شركة تبيع مباشرة للمستهلك النهائي."},
+{id:5, q:"المنصات الإلكترونية العامة التي تملكها مؤسسات ربحية مستقلة للتبادل التجاري بين البائعين والمشترين تُسمى:", o:["الأسواق المستقلة (Independent E-Marketplace)","الأسواق الموجهة للمشتري فقط","أنظمة التشفير المغلقة","المتاجر الفردية الشجرية"], c:0, e:"الأسواق المستقلة منصات عامة تملكها جهة مستقلة، وتجمع البائعين والمشترين في مكان واحد."},
+{id:6, q:"السلع الافتراضية (Virtual Goods) هي أصول غير ملموسة مثل:", o:["الأجهزة المحمولة والحواسب","الألعاب الإلكترونية والتبرعات الافتراضية","بطاقات الشحن المطبوعة ورقياً","الملابس والعطور المادية"], c:1, e:"السلع الافتراضية لا تُلمس ولا تُشحن، مثل الألعاب الإلكترونية والتبرعات الافتراضية."},
+{id:7, q:"عند تصفح المتجر الإلكتروني، الخيار الذي نضغط عليه لإضافة المنتج المطلوب قبل إتمام الشراء هو:", o:["عرض السلة (View Cart)","إضافة إلى السلة (Add to Cart)","إنشاء حساب جديد","حذف المنتج"], c:1, e:"«إضافة إلى السلة» تحفظ المنتج لديكِ. أما «عرض السلة» فتفتحينه بعد ذلك لمراجعة ما اخترتِه."},
+{id:8, q:"تُعد منظومة بطاقات (مدى mada) في المملكة العربية السعودية مثالاً وطنياً لـ:", o:["بطاقات الخصم المباشر والمحفظة الرقمية","برامج مكافحة الفيروسات","أنظمة تشغيل المتاجر","شبكات الواي فاي العامة"], c:0, e:"مدى منظومة سعودية لبطاقات الخصم المباشر، يُسحب المبلغ فيها من حسابكِ مباشرة."},
+{id:9, q:"أي من البروتوكولات التالية يُشير إلى أن الاتصال بالمتجر الإلكتروني مشفر وآمن؟", o:["http://","https:// مع القفل","ftp://","file://"], c:1, e:"الحرف s في https يعني Secure. وعند ظهور القفل بجانب العنوان يكون الاتصال مشفرًا."},
+{id:10, q:"من إشارات التحذير الصريحة التي تدل على احتمال كون الموقع الإلكتروني احتيالياً:", o:["وجود رمز القفل في العنوان","تقديم عروض خيالية بأسعار رخيصة جداً لا تصدق","دعم الدفع عبر مدى وأبل باي","وضوح معلومات التواصل والمقر"], c:1, e:"السعر الرخيص جدًا الذي لا يُصدَّق علامة تحذير. المواقع الموثوقة تعرض معلومات تواصل واضحة وتدعم وسائل دفع معروفة."},
+{id:11, q:"أي مما يلي يصف بدقة نموذج التعامل بين المستهلكين أنفسهم عبر منصة طرف ثالث مثل eBay؟", o:["B2B","B2C","C2C","G2C"], c:2, e:"C2C تعني Consumer to Consumer: مستهلك يبيع لمستهلك، والمنصة (مثل eBay) وسيط بينهما."},
+{id:12, q:"من خطوات التصفح في متجر LocalWP إمكانية مراجعة المنتجات والكميات والتكلفة قبل الدفع عبر خيار:", o:["View Cart (عرض السلة)","Import Site","Create Site","Add Product"], c:0, e:"«View Cart» يعرض المنتجات والكميات والتكلفة، فتراجعينها قبل الدفع."},
+{id:13, q:"تتميز المحافظ الرقمية مثل Apple Pay بكونها تتيح السداد عبر نقاط البيع بشرط:", o:["شراء أجهزة خاصة بشركة أبل فقط","دعم البطاقة الذكية غير التلامسية NFC","استخدام الشيكات الورقية","إجراء تحويل مصرفي يدوي"], c:1, e:"الدفع عند نقاط البيع يعتمد على تقنية NFC، وهي تقنية الاتصال القريب بدون ملامسة."},
+{id:14, q:"تُعد شهادات الأمان الرقمية مثل Norton Seal و Verified by Visa مثالاً على:", o:["إشارات الثقة في المتاجر الإلكترونية","برمجيات التجسس الاحتيالية","أنظمة إدارة المخزون","قواعد البيانات المحلية"], c:0, e:"هذه الشعارات إشارات ثقة تُطمئن المشتري إلى أن المتجر يلتزم بمعايير الأمان."},
+{id:15, q:"عند إنشاء حساب في متجر إلكتروني، يُعد خيار إدخال عنوان الشحن والتسليم خطوة أساسية لـ:", o:["ضمان توصيل المنتجات بدقة","تغيير نوع البطاقة المصرفية","حظر الإعلانات","تسريع المعالج"], c:0, e:"عنوان الشحن يحدد أين يصل الطلب، فيضمن توصيله بدقة."},
+{id:16, q:"الهدف الرئيس من استخدام بروتوكولات التشفير SSL/TLS في التعاملات المالية هو:", o:["تشفير البيانات والبطاقات لمنع سرقتها","زيادة سرعة التصفح","تقليل تكلفة البضائع","حذف المتاجر المزيفة"], c:0, e:"SSL/TLS تحوّل بياناتكِ وبيانات بطاقتكِ إلى رموز لا يقرؤها من يعترضها."},
+{id:17, q:"إحدى السلبيات الرئيسية للتجارة الإلكترونية بالنسبة للمشتري هي:", o:["صعوبة معاينة الخامات والمنتج ماديًا قبل الشراء","عدم توفر متصفحات الإنترنت","ارتفاع أسعار الأجهزة","اقتصار التسوق على النهار"], c:0, e:"المشتري لا يلمس المنتج ولا يرى خامته قبل الشراء، وهذه من أبرز سلبيات التسوق الإلكتروني."},
+{id:18, q:"تُعرف العملية التي يتقمص فيها المحتال شخصية موثوقة لسرقة الحسابات بـ:", o:["التصيد الاحتيالي (Phishing)","التشفير التام","النسخ الاحتياطي","التحديث التلقائي"], c:0, e:"في التصيد الاحتيالي ينتحل المحتال صفة جهة موثوقة، كبنك أو متجر، ليسرق بيانات الحساب."},
+{id:19, q:"يُعتبر موقع متجر إحسان الخيري الإلكتروني مثالاً محلياً على تداول:", o:["السلع والخدمات الافتراضية والتبرعات الرقمية","الأجهزة المادية الثقيلة","تصدير السيارات","البرمجيات المفتوحة"], c:0, e:"متجر إحسان يتيح التبرع عبر الإنترنت، وهو مثال على السلع والخدمات الافتراضية."},
+{id:20, q:"عند إنهاء التسوق في المتجر الإلكتروني، يُنصح بتسجيل الخروج من الحساب لـ:", o:["حماية الحساب والبيانات الشخصية من الوصول غير المصرح","إلغاء طلب الشراء","تعديل أسعار المنتجات","حذف سلة المشتريات"], c:0, e:"تسجيل الخروج يمنع غيركِ من فتح حسابكِ إن استخدم الجهاز بعدكِ."},
+{id:21, q:"أي من الأنظمة التالية يُسهم في تتبع حركة توصيل الشحنات من المتجر حتى منزل العميل؟", o:["خدمات تتبع التوصيل (Tracking Services)","جدار الحماية الفردي","أقراص DVD","برامج المونتاج"], c:0, e:"خدمات التتبع تُظهر لكِ مكان الشحنة في كل مرحلة حتى تصل إلى المنزل."},
+{id:22, q:"أيٌّ مما يلي يُعتبر من خصائص الأسواق الإلكترونية الموجهة للمورد (Supplier-Oriented)؟", o:["تستخدمها الشركات لترويج منتجاتها لموردين آخرين","تستهدف المستهلك النهائي الفردي فقط","تختص بالتبرعات الخيرية","لا تتطلب الاتصال بالشبكة"], c:0, e:"السوق الموجه للمورد تستخدمه الشركات لترويج منتجاتها لموردين آخرين، وليس للمستهلك الفرد."},
+{id:23, q:"تتميز بطاقة مدى mada بإمكانية استخدامها في الدفع المباشر عبر:", o:["نقاط البيع والمتاجر الإلكترونية الوطنية","الحوالات البريدية الورقية","أقراص التخزين الضوئية","أجهزة الفاكس فقط"], c:0, e:"بطاقة مدى تعمل للدفع المباشر في نقاط البيع وفي المتاجر الإلكترونية الوطنية."},
+{id:24, q:"عند استقبال بريد إلكتروني يطلب تحديث بياناتك البنكية فوراً عبر رابط خارجي، فالإجراء الآمن هو:", o:["تجاهل الرسالة وعدم الضغط على الرابط والإبلاغ عنها","فتح الرابط وكتابة كلمة المرور","إرسال الصورة لأصدقائك","إغلاق الهاتف"], c:0, e:"الرسالة التي تطلب بياناتكِ البنكية برابط خارجي تصيّد احتيالي. لا تضغطي الرابط، وأبلغي عنها."},
+{id:25, q:"تقييم جودة تجربة التسوق في المتجر الإلكتروني يعتمد على معايير مثل سهولة التصفح، الأمان، ووضوح المنتجات وفق أداة التقييم المعتمدة عبر الرابط (https://aliahali1.github.io/evaulationstore/)؛ يُسهم هذا التقييم في:", o:["تحسين وتطوير تجربة المستخدم والمتاجر الرقمية","زيادة تكاليف الشحن","إلغاء البطاقات البنكية","تأخير وصول الشحنات"], c:0, e:"التقييم يكشف نقاط القوة والضعف في المتجر، فيساعد على تحسين تجربة المستخدم."}
+];
+const QMAP = Object.fromEntries(QUESTIONS.map(x=>[x.id,x]));
+
+const ICONS = {
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  cart:'<path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',
+  card:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'
+};
+const svg = (k)=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+
+const STATIONS = [
+  {name:'ركن المفاهيم', desc:'ما التجارة الإلكترونية وما أنواعها', c:'#D8376B', icon:'globe', ids:[1,4,5,11,22], badge:'ختم المفاهيم'},
+  {name:'ركن السلة', desc:'من التصفح إلى وصول الطلب', c:'#F5B335', icon:'cart', ids:[2,7,12,15,21], badge:'ختم السلة'},
+  {name:'ركن الدفع', desc:'بطاقات ومحافظ وسلع افتراضية', c:'#6FD3B5', icon:'card', ids:[6,8,13,19,23], badge:'ختم الدفع'},
+  {name:'ركن الأمان', desc:'التشفير وإشارات الثقة والاحتيال', c:'#8C9BFF', icon:'lock', ids:[9,14,16,10,18], badge:'ختم الأمان'},
+  {name:'ركن التسوق الذكي', desc:'قرارات المتسوقة الواعية', c:'#F08A4B', icon:'star', ids:[3,17,20,24,25], badge:'ختم التسوق الذكي'}
+];
+
+const LEVELS = [
+  {at:0, t:'مستكشفة'},{at:60, t:'متسوقة'},{at:140, t:'متسوقة ذكية'},{at:230, t:'خبيرة السوق'},{at:330, t:'سيدة السوق'}
+];
+
+const PRAISE = ['أحسنتِ!','إجابة صحيحة!','ممتاز!','دقيقة جدًا!','استمري!'];
+
+/* ---------- state ---------- */
+const S = {
+  name:'', cls:'', xp:0, streak:0, bestStreak:0, hintsLeft:3, hintsUsed:0,
+  score:0, station:0, stamps:[], stars:[], queue:[], cur:null, qIndex:0,
+  stationCorrect:0, missed:[], reviewPhase:false, answered:false, hintedThis:false, sent:false, results:{}
+};
+
+const $ = (id)=>document.getElementById(id);
+const show = (id)=>{
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $(id).classList.add('on'); window.scrollTo({top:0});
+};
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- sound ---------- */
+let ac=null, muted=false;
+function tone(f,d,type='sine',delay=0,vol=.12){
+  if(muted) return;
+  try{
+    ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const t=ac.currentTime+delay, o=ac.createOscillator(), g=ac.createGain();
+    o.type=type; o.frequency.value=f;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+d+.05);
+  }catch(e){}
+}
+const sfx = {
+  ok:()=>{tone(660,.12);tone(880,.18,'sine',.1)},
+  combo:()=>{tone(660,.1);tone(880,.1,'sine',.08);tone(1320,.22,'sine',.16)},
+  no:()=>{tone(220,.22,'triangle')},
+  hint:()=>{tone(520,.1,'square',0,.05)},
+  stamp:()=>{tone(130,.18,'square',0,.15);tone(520,.15,'sine',.12);tone(780,.25,'sine',.22)},
+  fan:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.25,'sine',i*.13))}
+};
+$('sound-btn').addEventListener('click',()=>{
+  muted=!muted;
+  $('sound-on').classList.toggle('hidden',muted);
+  $('sound-off').classList.toggle('hidden',!muted);
+  $('sound-btn').setAttribute('aria-pressed',muted);
+  $('sound-btn').setAttribute('aria-label',muted?'تشغيل الصوت':'كتم الصوت');
+});
+
+/* ---------- confetti ---------- */
+function confetti(n=90){
+  if(reduce) return;
+  const cv=$('fx'), cx=cv.getContext('2d');
+  cv.width=innerWidth; cv.height=innerHeight;
+  const cols=['#F5B335','#D8376B','#6FD3B5','#8C9BFF','#F6ECD9'];
+  const ps=Array.from({length:n},()=>({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:Math.random()*6+3,c:cols[(Math.random()*cols.length)|0],a:Math.random()*6}));
+  let f=0;
+  (function step(){
+    cx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore()});
+    if(++f<110) requestAnimationFrame(step); else cx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* ---------- HUD ---------- */
+function levelOf(xp){
+  let i=0; LEVELS.forEach((l,k)=>{if(xp>=l.at) i=k});
+  const cur=LEVELS[i], nxt=LEVELS[i+1];
+  const pct = nxt ? Math.round((xp-cur.at)/(nxt.at-cur.at)*100) : 100;
+  return {title:cur.t,pct};
+}
+function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+function hud(){
+  const L=levelOf(S.xp);
+  $('hud-title').textContent=L.title;
+  $('hud-bar').style.width=L.pct+'%';
+  $('hud-bar-wrap').setAttribute('aria-valuenow',L.pct);
+  $('hud-xp').textContent=S.xp;
+  $('hud-streak').textContent=S.streak;
+  $('hint-left').textContent=S.hintsLeft;
+}
+function addXP(n){S.xp+=n;hud();bump('chip-xp')}
+
+/* ---------- setup ---------- */
+$('start-btn').addEventListener('click',()=>{
+  const n=$('student-name').value.trim(), c=$('student-class').value;
+  if(!n||!c){$('setup-err').textContent='اكتبي اسمكِ واختاري الفصل قبل أن تدخلي السوق.';return}
+  S.name=n;S.cls=c;
+  $('setup-err').textContent='';
+  $('hud').classList.add('on'); hud();
+  sfx.ok(); renderMap(); show('screen-map');
+});
+
+/* ---------- map ---------- */
+function renderMap(){
+  const box=$('stalls'); box.innerHTML='';
+  STATIONS.forEach((st,i)=>{
+    const done=i<S.stamps.length, open=i===S.stamps.length, locked=i>S.stamps.length;
+    const b=document.createElement('button');
+    b.className='stall '+(done?'done':open?'open':'locked');
+    b.style.setProperty('--c',st.c);
+    b.disabled=!open;
+    b.innerHTML=`<div class="awn"></div><div class="body">
+      <div class="ico">${svg(st.icon)}</div>
+      <div><h3>${st.name}</h3><p>${st.desc}</p></div>
+      <div class="state">${done?`<div class="mini-stamp" aria-label="${st.badge}">${svg(st.icon)}</div>`:open?'ادخلي':'مغلق'}</div></div>`;
+    if(open) b.addEventListener('click',()=>startStation(i));
+    box.appendChild(b);
+  });
+  const n=S.stamps.length;
+  $('map-sub').textContent = n===0 ? 'افتحي الركن الأول لتبدئي.' : `جمعتِ ${n} من 5 أختام. الركن التالي ينتظركِ.`;
+}
+
+/* ---------- station / questions ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function startStation(i){
+  S.station=i; S.queue=STATIONS[i].ids.slice(); S.qIndex=0;
+  S.stationCorrect=0; S.missed=[]; S.reviewPhase=false; S.stationPips=[];
+  show('screen-play'); nextQuestion();
+}
+
+function renderPips(){
+  const p=$('pips'); p.innerHTML='';
+  for(let i=0;i<5;i++){
+    const s=document.createElement('span');
+    const r=S.stationPips[i];
+    if(r===true) s.className='ok'; else if(r===false) s.className='no';
+    else if(i===S.stationPips.length && !S.reviewPhase) s.className='now';
+    p.appendChild(s);
+  }
+}
+
+function nextQuestion(){
+  if(S.qIndex>=S.queue.length){
+    if(!S.reviewPhase && S.missed.length){
+      S.reviewPhase=true; S.queue=S.missed.slice(); S.qIndex=0; S.missed=[];
+    }else return finishStation();
+  }
+  const q=QMAP[S.queue[S.qIndex]];
+  S.cur=q; S.answered=false; S.hintedThis=false;
+  const st=STATIONS[S.station];
+  $('crumb-name').textContent=st.name;
+  renderPips();
+  const tag=$('q-tag');
+  if(S.reviewPhase){tag.textContent=`مراجعة سريعة ${S.qIndex+1} من ${S.queue.length}`;tag.className='tag rev'}
+  else{tag.textContent=`سؤال ${S.qIndex+1} من 5`;tag.className='tag'}
+  $('q-text').textContent=q.q;
+  const box=$('q-opts'); box.innerHTML='';
+  shuffle(q.o.map((t,i)=>({t,ok:i===q.c}))).forEach((o,k)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.type='button'; b.dataset.ok=o.ok?'1':'0';
+    b.innerHTML=`<span class="k">${'أبجد'[k]}</span><span></span>`;
+    b.lastChild.textContent=o.t;
+    b.addEventListener('click',()=>answer(b));
+    box.appendChild(b);
+  });
+  const fb=$('q-fb'); fb.className='fb'; fb.innerHTML='';
+  $('next-btn').classList.add('hidden');
+  const hb=$('hint-btn'); hb.classList.remove('hidden'); hb.disabled=S.hintsLeft<1;
+  hud();
+}
+
+$('hint-btn').addEventListener('click',()=>{
+  if(S.answered||S.hintedThis||S.hintsLeft<1) return;
+  const wrong=[...document.querySelectorAll('#q-opts .opt')].filter(b=>b.dataset.ok==='0');
+  shuffle(wrong).slice(0,2).forEach(b=>{b.classList.add('gone');b.disabled=true});
+  S.hintsLeft--; S.hintsUsed++; S.hintedThis=true;
+  $('hint-btn').disabled=true; hud(); sfx.hint();
+});
+
+function answer(btn){
+  if(S.answered) return;
+  S.answered=true;
+  const good=btn.dataset.ok==='1', q=S.cur, review=S.reviewPhase;
+  document.querySelectorAll('#q-opts .opt').forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.ok==='1') b.classList.add('ok');
+  });
+  if(!good) btn.classList.add('no');
+  $('hint-btn').classList.add('hidden');
+  const fb=$('q-fb'); const nb=$('next-btn');
+
+  if(!review){
+    S.results[q.id]=good?1:0;
+    S.stationPips.push(good);
+    if(good){S.score++;S.stationCorrect++}
+  }
+  if(good){
+    let gain=review?5:10;
+    if(!review){
+      S.streak++; S.bestStreak=Math.max(S.bestStreak,S.streak);
+      if(S.streak>=3) gain+=5;
+    }
+    addXP(gain);
+    const combo=!review&&S.streak>=3;
+    combo?sfx.combo():sfx.ok();
+    fb.className='fb on good';
+    fb.innerHTML=`<strong>${combo?`تتابع ${S.streak}! مكافأة إضافية.`:PRAISE[(Math.random()*PRAISE.length)|0]} +${gain}</strong>`;
+    const p=document.createElement('span');p.textContent=q.e;fb.appendChild(p);
+    nb.textContent='التالي';
+  }else{
+    if(!review){S.streak=0;S.missed.push(q.id)}
+    hud(); sfx.no();
+    fb.className='fb on miss';
+    fb.innerHTML='<strong>لا بأس، هذا ما نتعلمه الآن.</strong>';
+    const p=document.createElement('span');p.textContent=q.e;fb.appendChild(p);
+    nb.textContent='فهمت';
+  }
+  nb.classList.remove('hidden'); nb.focus();
+  if(!review) renderPips();
+}
+
+$('next-btn').addEventListener('click',()=>{S.qIndex++;nextQuestion()});
+
+/* ---------- station complete ---------- */
+function finishStation(){
+  const st=STATIONS[S.station];
+  S.stamps.push(st.badge); S.stars.push(S.stationCorrect);
+  addXP(20);
+  const sv=$('stamp'); sv.style.setProperty('--c',st.c);
+  sv.className='stamp'; void sv.offsetWidth; sv.classList.add('slam');
+  sv.innerHTML=svg(st.icon);
+  $('st-kicker').textContent=`أنهيتِ ${st.name}`;
+  $('st-title').textContent=`حصلتِ على ${st.badge}`;
+  $('st-stars').innerHTML=Array.from({length:5},(_,i)=>`<svg class="i ${i<S.stationCorrect?'on':''}" viewBox="0 0 24 24">${ICONS.star}</svg>`).join('');
+  const m=S.stationCorrect===5?'خمس من خمس من المحاولة الأولى!':S.stationCorrect>=3?'نتيجة جيدة، وما راجعتِه سيثبت في ذاكرتكِ.':'الأختام لا تُمنح للأسرع، بل لمن يتعلم. أكملي.';
+  $('st-msg').textContent=`${m} (+20 نقطة لإكمال الركن)`;
+  const last=S.stamps.length===5;
+  $('st-next').textContent=last?'اعرضي نتيجتي النهائية':'العودة إلى الخريطة';
+  show('screen-station');
+  setTimeout(()=>{sfx.stamp();if(S.stationCorrect>=4)confetti(60)},reduce?0:380);
+}
+$('st-next').addEventListener('click',()=>{
+  if(S.stamps.length===5) finishGame(); else {renderMap();show('screen-map')}
+});
+
+/* ---------- final ---------- */
+function rankOf(s){
+  if(s>=22) return 'خبيرة التجارة الإلكترونية';
+  if(s>=17) return 'متسوقة ذكية';
+  if(s>=10) return 'متسوقة صاعدة';
+  return 'مستكشفة السوق';
+}
+function finishGame(){
+  $('f-name').textContent=S.name;
+  $('f-rank').textContent=rankOf(S.score);
+  $('f-score').textContent=S.score;
+  $('f-xp').textContent=S.xp;
+  $('f-streak').textContent=S.bestStreak;
+  $('f-hints').textContent=S.hintsUsed;
+  $('f-passport').innerHTML=STATIONS.map(st=>`<div class="mini-stamp" style="--c:${st.c}" title="${st.badge}">${svg(st.icon)}</div>`).join('');
+  show('screen-final');
+  $('hud').classList.remove('on');
+  sfx.fan(); confetti(160);
+  sendToSheets();
+}
+
+function sendToSheets(){
+  if(S.sent) return; S.sent=true;
+  const payload={
+    groupType:GROUP_TYPE,
+    studentName:S.name,
+    studentClass:S.cls,
+    score:S.score,
+    totalQuestions:QUESTIONS.length,
+    timestamp:new Date().toISOString(),
+    xp:S.xp,
+    bestStreak:S.bestStreak,
+    hintsUsed:S.hintsUsed,
+    answers:S.results
+  };
+  if(!SCRIPT_URL||SCRIPT_URL.indexOf('YOUR_GOOGLE')===0){
+    console.warn('SCRIPT_URL غير مضبوط: لم تُرسل النتيجة إلى Google Sheets.');
+    $('f-status').textContent='انتهت اللعبة. أخبري معلمتكِ بنتيجتكِ.';
+    return;
+  }
+  fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)})
+    .catch(err=>console.log('Sheet Sync Error:',err));
+}
+</script>
+</body>
+</html>
