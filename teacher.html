@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة المعلمة — سوق الأمان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Lalezar&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10262E;--ink-2:#193842;--ink-3:#24505C;--linen:#F6ECD9;--linen-2:#EADBBE;--saffron:#F5B335;--hibiscus:#D8376B;--mint:#6FD3B5;--peri:#8C9BFF;
+--display:'Lalezar','Segoe UI',Tahoma,sans-serif;--body:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--ink);color:var(--linen);font-family:var(--body);line-height:1.7}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+h1{font-family:var(--display);font-weight:400;font-size:38px;color:var(--saffron);margin:0}
+h2{font-family:var(--display);font-weight:400;font-size:24px;margin:28px 0 10px;color:var(--linen)}
+.muted{color:var(--linen-2)}
+.hidden{display:none!important}
+.gate{max-width:380px;margin:12vh auto 0;background:var(--linen);color:var(--ink);padding:26px;border-radius:20px;box-shadow:0 10px 0 rgba(0,0,0,.25);text-align:center}
+.gate h1{color:var(--ink);font-size:34px}
+.gate input{width:100%;margin:16px 0 8px;padding:12px;font-size:28px;letter-spacing:.5em;text-align:center;border-radius:12px;border:2px solid var(--linen-2);direction:ltr}
+.gate input:focus{border-color:var(--hibiscus);outline:none}
+.err{color:#C62F4F;font-weight:600;min-height:1.7em;margin:0 0 8px}
+.btn{padding:12px 20px;border:0;border-radius:12px;background:var(--hibiscus);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 4px 0 #96234A}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #96234A}
+.btn.alt{background:var(--saffron);color:var(--ink);box-shadow:0 4px 0 #B5801B}
+.btn.ghost{background:transparent;border:1px solid var(--ink-3);box-shadow:none;color:var(--linen)}
+.btn[disabled]{opacity:.5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top .acts{display:flex;gap:8px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.card{background:var(--ink-2);border:1px solid var(--ink-3);border-radius:16px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:16px;color:var(--linen-2);font-weight:600}
+.card .n{font-family:var(--display);font-size:34px;line-height:1.1;color:var(--mint)}
+.card.exp .n{color:var(--saffron)}
+.card small{display:block;color:var(--linen-2)}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.filters select,.filters input{padding:9px 12px;border-radius:10px;border:1px solid var(--ink-3);background:var(--ink-2);color:var(--linen)}
+.tbl{overflow-x:auto;border:1px solid var(--ink-3);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--ink-3)}
+th{background:var(--ink-2);font-weight:700;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.badge.c{background:var(--ink-3)}
+.badge.e{background:var(--saffron);color:var(--ink)}
+.qgrid{display:grid;gap:6px}
+.qrow{display:grid;grid-template-columns:44px 1fr 52px;align-items:center;gap:10px;font-size:14px}
+.qbar{height:12px;background:var(--ink-3);border-radius:99px;overflow:hidden}
+.qbar span{display:block;height:100%;background:var(--mint);border-radius:99px}
+.qbar span.low{background:var(--hibiscus)}
+.note{font-size:14px;color:var(--linen-2);margin-top:6px}
+.status{margin-top:12px}
+</style>
+</head>
+<body>
+
+<!-- بوابة الرقم السري -->
+<section class="gate" id="gate">
+  <h1>لوحة المعلمة</h1>
+  <p class="muted" style="color:#4a5c63;margin:6px 0 0">أدخلي الرقم السري لعرض النتائج</p>
+  <form id="gate-form">
+    <label class="sr" for="pin" style="position:absolute;left:-9999px">الرقم السري</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]*" placeholder="••••">
+    <p class="err" id="gate-err" role="alert"></p>
+    <button class="btn" id="gate-btn" type="submit" style="width:100%">دخول</button>
+  </form>
+</section>
+
+<!-- اللوحة -->
+<main class="wrap hidden" id="dash">
+  <div class="top">
+    <div><h1>لوحة المعلمة</h1><div class="muted">سوق الأمان — المجموعة التجريبية والضابطة</div></div>
+    <div class="acts">
+      <button class="btn alt" id="refresh">تحديث</button>
+      <button class="btn ghost" id="csv">تصدير CSV</button>
+      <button class="btn ghost" id="logout">خروج</button>
+    </div>
+  </div>
+  <div class="status muted" id="status"></div>
+
+  <div class="cards" id="cards"></div>
+
+  <h2>النتائج</h2>
+  <div class="filters">
+    <select id="f-group" aria-label="المجموعة"><option value="">كل المجموعات</option><option value="E">التجريبية</option><option value="C">الضابطة</option></select>
+    <select id="f-class" aria-label="الفصل"><option value="">كل الفصول</option></select>
+    <input id="f-q" type="search" placeholder="ابحثي بالاسم" aria-label="بحث بالاسم">
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>الاسم</th><th>الفصل</th><th>المجموعة</th><th>الدرجة</th><th>النسبة</th><th>النقاط</th><th>التلميحات</th><th>التاريخ</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+
+  <h2>نسبة الإجابة الصحيحة لكل سؤال</h2>
+  <p class="note">من المحاولة الأولى، للمجموعة التجريبية فقط (الأسئلة الأقل من 50% باللون الوردي).</p>
+  <div class="qgrid" id="qgrid"></div>
+</main>
+
+<script>
+// نفس رابط Google Apps Script المستخدم في اللعبة
+const SCRIPT_URL = 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+
+const $ = id => document.getElementById(id);
+let ALL = [];
+let PIN = '';
+
+function isExp(r){ return /experimental|تجريبي/i.test(r.group); }
+
+/* ---------- الدخول ---------- */
+async function load(pin){
+  if(!SCRIPT_URL || SCRIPT_URL.indexOf('YOUR_GOOGLE')===0) throw new Error('config');
+  const url = SCRIPT_URL + (SCRIPT_URL.includes('?')?'&':'?') + 'action=results&pin=' + encodeURIComponent(pin);
+  const res = await fetch(url);
+  const j = await res.json();
+  if(j.result === 'denied') throw new Error('denied');
+  if(j.result !== 'ok') throw new Error('server');
+  return j.rows || [];
+}
+
+$('gate-form').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const pin = $('pin').value.trim();
+  if(!pin){ $('gate-err').textContent='اكتبي الرقم السري.'; return; }
+  $('gate-btn').disabled = true; $('gate-err').textContent='';
+  try{
+    ALL = await load(pin); PIN = pin;
+    sessionStorage.setItem('tp', pin);
+    openDash();
+  }catch(err){
+    $('gate-err').textContent =
+      err.message==='denied' ? 'الرقم السري غير صحيح.' :
+      err.message==='config' ? 'لم يُضبط رابط Apps Script في الملف بعد.' :
+      'تعذر الاتصال بالجدول. تأكدي من نشر Apps Script بصلاحية Anyone.';
+  }finally{ $('gate-btn').disabled=false; $('pin').value=''; }
+});
+
+function openDash(){
+  $('gate').classList.add('hidden'); $('dash').classList.remove('hidden');
+  const classes=[...new Set(ALL.map(r=>r.cls).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  $('f-class').innerHTML='<option value="">كل الفصول</option>'+classes.map(c=>`<option></option>`).join('');
+  [...$('f-class').options].slice(1).forEach((o,i)=>{o.value=o.textContent=classes[i]});
+  $('status').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA')} — ${ALL.length} نتيجة`;
+  render();
+}
+
+$('logout').addEventListener('click',()=>{sessionStorage.removeItem('tp');PIN='';ALL=[];$('dash').classList.add('hidden');$('gate').classList.remove('hidden')});
+$('refresh').addEventListener('click',async()=>{
+  $('refresh').disabled=true;
+  try{ALL=await load(PIN);openDash()}catch(e){$('status').textContent='تعذر التحديث.'}
+  $('refresh').disabled=false;
+});
+
+/* ---------- الإحصاء ---------- */
+const mean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0;
+const sd = a => { if(a.length<2) return 0; const m=mean(a); return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)); };
+const f1 = x => (Math.round(x*10)/10).toString();
+
+function renderCards(){
+  const E=ALL.filter(isExp), C=ALL.filter(r=>!isExp(r));
+  const mk=(cls,title,arr)=>`<div class="card ${cls}"><h3>${title}</h3><div class="n">${arr.length?f1(mean(arr.map(r=>r.score))):'—'}<small style="display:inline;font-size:15px"> / 25</small></div><small>${arr.length} طالبة${arr.length>1?` — الانحراف المعياري ${f1(sd(arr.map(r=>r.score)))}`:''}</small></div>`;
+  $('cards').innerHTML =
+    `<div class="card"><h3>إجمالي النتائج</h3><div class="n">${ALL.length}</div><small>كل المجموعات</small></div>` +
+    mk('exp','المجموعة التجريبية (متوسط)',E) + mk('','المجموعة الضابطة (متوسط)',C);
+}
+
+function filtered(){
+  const g=$('f-group').value, c=$('f-class').value, q=$('f-q').value.trim();
+  return ALL.filter(r=>(!g||(g==='E')===isExp(r)) && (!c||r.cls===c) && (!q||r.name.includes(q)))
+            .sort((a,b)=>String(b.time).localeCompare(String(a.time)));
+}
+
+function renderRows(){
+  const body=$('rows'); body.innerHTML='';
+  filtered().forEach(r=>{
+    const tr=document.createElement('tr');
+    const cells=[r.name,r.cls,null,`${r.score} / ${r.total}`,r.pct,r.xp===''?'—':r.xp,r.hints===''?'—':r.hints,r.time?new Date(r.time).toLocaleDateString('ar-SA'):''];
+    cells.forEach((v,i)=>{
+      const td=document.createElement('td');
+      if(i===2){const s=document.createElement('span');s.className='badge '+(isExp(r)?'e':'c');s.textContent=isExp(r)?'تجريبية':'ضابطة';td.appendChild(s)}
+      else td.textContent=v;
+      tr.appendChild(td);
+    });
+    body.appendChild(tr);
+  });
+}
+
+function renderQuestions(){
+  const E=ALL.filter(r=>isExp(r)&&r.answers);
+  const g=$('qgrid'); g.innerHTML='';
+  if(!E.length){g.innerHTML='<p class="muted">لا توجد بيانات بعد.</p>';return}
+  for(let i=1;i<=25;i++){
+    const vals=E.map(r=>r.answers[i]).filter(v=>v===0||v===1);
+    const p=vals.length?Math.round(mean(vals)*100):0;
+    const row=document.createElement('div');row.className='qrow';
+    row.innerHTML=`<span>س${i}</span><div class="qbar"><span class="${p<50?'low':''}" style="width:${p}%"></span></div><span>${p}%</span>`;
+    g.appendChild(row);
+  }
+}
+
+function render(){renderCards();renderRows();renderQuestions()}
+['f-group','f-class'].forEach(id=>$(id).addEventListener('change',renderRows));
+$('f-q').addEventListener('input',renderRows);
+
+/* ---------- CSV ---------- */
+$('csv').addEventListener('click',()=>{
+  const esc=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const head=['الاسم','الفصل','المجموعة','الدرجة','الإجمالي','النسبة','النقاط','أطول تتابع','التلميحات','التاريخ'];
+  const lines=[head.map(esc).join(',')].concat(filtered().map(r=>[r.name,r.cls,isExp(r)?'تجريبية':'ضابطة',r.score,r.total,r.pct,r.xp,r.streak,r.hints,r.time].map(esc).join(',')));
+  const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='نتائج-سوق-الأمان.csv';a.click();
+});
+
+/* استعادة الجلسة داخل نفس التبويب */
+(async()=>{
+  const p=sessionStorage.getItem('tp');
+  if(p){try{ALL=await load(p);PIN=p;openDash()}catch(e){sessionStorage.removeItem('tp')}}
+})();
+</script>
+</body>
+</html>

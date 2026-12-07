@@ -21,3 +21,6 @@
 1. افتحي `index.html` وضعي رابط Google Apps Script في الثابت `SCRIPT_URL`.
 2. فعّلي GitHub Pages: Settings ← Pages ← Branch: main ← Save.
 3. كود Apps Script نفسه المستخدم في المجموعة الضابطة يستقبل البيانات (`groupType` = `Experimental Group (تجريبية)`).
+
+## لوحة المعلمة
+افتحي `teacher.html` (مثال: `https://aliahali1.github.io/csf2.1/teacher.html`) وأدخلي الرقم السري. التحقق يتم داخل Apps Script (`apps-script.gs`) ولا يُخزَّن الرقم في هذا المستودع.
