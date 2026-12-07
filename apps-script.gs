@@ -1,252 +1,210 @@
-// =====================================================================
-// Google Apps Script — سوق الأمان
-// يستقبل بيانات اللعبة (doPost) ويخدم لوحة المعلمة (doGet).
-// الأوراق تُنشأ تلقائيًا عند أول استخدام.
-// الرقم السري محفوظ هنا فقط، ولا يظهر في كود GitHub العام.
-// =====================================================================
-var TEACHER_PIN = '2323';
-var OUTCOMES = ['O1','O2','O3','O4','O5','O6'];
+/**
+ * سوق الأمان — ربط اللعبة بـ Google Sheets (المجموعة التجريبية + المجموعة الضابطة)
+ * الصقي هذا الملف كاملًا في Extensions ← Apps Script، ثم Deploy ← New deployment ← Web app
+ * Execute as: Me — Who has access: Anyone
+ * شغّلي الدالة setupSheets مرة واحدة لإنشاء الأوراق تلقائيًا.
+ */
+var TEACHER_PIN = '2323';          // غيّريه إن رغبتِ. تتحقق منه الدالة doGet قبل إرسال أي بيانات.
+var CLASSES = ['ثالث 3', 'ثالث 5', 'ثالث 6'];
+var MASTERY_AT = 80;               // حد إتقان الناتج %
 
-// تعريف الأوراق: كل عمود [مفتاح، عنوان]. لإضافة ورقة أو عمود عدّلي هذا الجدول فقط.
-var SHEETS = {
-  Results: [
-    ['time','التوقيت'],['group','المجموعة'],['name','اسم الطالبة'],['cls','الفصل'],['score','الدرجة (أولى صحيحة)'],
-    ['total','الإجمالي'],['pct','النسبة'],['xp','النقاط (XP)'],['streak','أطول تتابع'],['hints','التلميحات'],['answers','تفاصيل الإجابات']
-  ],
-  Attempts_Log: [
-    ['time','التوقيت'],['session','رقم الجلسة'],['group','المجموعة'],['name','اسم الطالبة'],['cls','الفصل'],
-    ['qid','رقم السؤال'],['phase','المرحلة'],['outcome','الناتج'],['page','الصفحة'],['attempt','رقم المحاولة'],
-    ['chosen','الخيار المختار'],['pos','موضع الخيار'],['correct','صحيحة (1/0)'],['sec','الزمن (ث)'],['hint','تلميح (1/0)'],['ack','فهمت (1/0)']
-  ],
-  Solo_Attempts: [
-    ['time','التوقيت'],['session','رقم الجلسة'],['group','المجموعة'],['name','اسم الطالبة'],['cls','الفصل'],
-    ['stations','المحطات المنجزة'],['first','أولى صحيحة'],['achv','التحصيل %'],['score','الدرجة'],['pct','النسبة %'],
-    ['xp','النقاط (XP)'],['streak','أطول تتابع'],['hints','التلميحات'],['badges','الأوسمة'],
-    ['O1','إتقان O1 %'],['O2','إتقان O2 %'],['O3','إتقان O3 %'],['O4','إتقان O4 %'],['O5','إتقان O5 %'],['O6','إتقان O6 %'],
-    ['plan','الخطة العلاجية (أضعف النواتج)'],['duration','مدة اللعب (ث)'],['attempts','عدد المحاولات']
-  ],
-  Remediation: [
-    ['time','التوقيت'],['session','رقم الجلسة'],['group','المجموعة'],['name','اسم الطالبة'],['cls','الفصل'],
-    ['outcome','الناتج'],['before','الإتقان قبل %'],['after','الإتقان بعد %'],['status','حالة العلاج']
-  ],
-  Questions_Analytics: [
-    ['qid','المحطة (رقم السؤال)'],['phase','المرحلة'],['outcome','الناتج'],['page','الصفحة'],['n','الطالبات'],['ok','صحيحة أولى'],
-    ['p','نسبة الصحيحة أولى'],['level','التصنيف'],['ackPct','استخدام التغذية %'],['avgSec','متوسط الزمن (ث)'],
-    ['topWrong','المشتت الأكثر اختيارًا'],['topWrongN','تكراره'],['updated','آخر تحديث']
-  ]
+var OUTCOMES = {
+  O1: ['التعرف على النماذج الأساسية للتجارة الإلكترونية', '100 - 101'],
+  O2: ['استخدام المتجر الإلكتروني للتسوق عبر الإنترنت وتقييم التجربة', '102 - 107'],
+  O3: ['إنشاء حساب في متجر إلكتروني وإدارة الشحن', '120 - 123'],
+  O4: ['الدفع بأمان عبر الإنترنت واختيار الوسائل المناسبة', '113 - 116'],
+  O5: ['الكشف عن عمليات الاحتيال عبر الإنترنت والوقاية منها', '116 ، 119'],
+  O6: ['التعرف على إشارات الثقة عند التسوق عبر الإنترنت', '116 - 118']
 };
+// رقم السؤال: [المحطة، الناتج، الصفحة، نص مختصر]
+var QMETA = {"1":["بوابة المحققة","O1","ص99","تقول لمى: «سمعت أن التجارة الإلكترونية تعني بيع المنتجات المادية فقط»."],"2":["بوابة المحققة","O2","ص100","ريم تريد شراء حقيبة من متجر إلكتروني، لكنها قلقة. أيّ مما يلي يُعدّ من"],"3":["بوابة المحققة","O1","ص101","متجر صغير يخزّن منتجاته الأكثر طلبًا في مخازن أمازون، وأمازون تغلّفها "],"4":["ملف المتجر","O1","ص101","سارة باعت دراجتها المستعملة لمستهلكة أخرى عبر موقع للمزادات على الإنتر"],"5":["ملف المتجر","O1","ص101","مصنع ملابس يبيع منتجاته مباشرة للمستهلكين عبر موقعه الإلكتروني. أي نمو"],"6":["ملف المتجر","O1","ص100–101","شركة تتبادل مع شركة أخرى أدلة المنتجات والمنتجات نفسها عبر منصة إلكترو"],"7":["تحقيق السوق","O1","ص102","منصة متخصصة تستخدمها شركة جنرال إلكتريك (GE) لعرض البضائع والخدمات الم"],"8":["تحقيق السوق","O2","ص102","أيّ مما يلي مثال على السلع الافتراضية (Virtual goods) كما ورد في الكتا"],"9":["تحقيق السوق","O2","ص100","متجر إلكتروني يرغب في التوسع خارج مدينته. أيّ ميزة للتجارة الإلكترونية"],"10":["تجربة التسوق","O2","ص106","في متجر My giftshop اخترتِ الدبابيس. ما الترتيب الصحيح للخطوات حتى يظه"],"11":["تجربة التسوق","O2","ص107","في صفحة المتجر ظهر سعر الدبابيس هكذا: 4,99 مشطوبًا ثم 3,99. ماذا يعني "],"12":["تجربة التسوق","O3","ص120","تريد نورة إضافة عنوانها في المتجر لإرسال المنتج إليه. ما الخطوات الصحي"],"13":["تجربة التسوق","O3","ص122–123","وصلتِ إلى صفحة إتمام الطلب وتريدين الدفع عند استلام المنتج. ما الإجراء"],"14":["تجربة التسوق","O3","ص123","أنهت هدى طلبها من المتجر على جهاز مشترك في مركز مصادر التعلم. ما التصر"],"15":["مختبر الدفع","O4","ص112","شركة ترسل أوامر الشراء والفواتير وتأكيدات الدفع إلكترونيًا إلى شركة أخ"],"16":["مختبر الدفع","O4","ص113","منظومة دفع وطنية في المملكة العربية السعودية تدعم عمليات الدفع عبر نقا"],"17":["مختبر الدفع","O4","ص113","لمست ليان هاتفها بجهاز الدفع في المتجر فتمت العملية دون إدخال البطاقة."],"18":["مختبر الدفع","O4","ص115","تريد أم خالد طريقة دفع تُدخل فيها بيانات بطاقتها مرة واحدة فقط وتحافظ "],"19":["مختبر الدفع","O4","ص114–115","أي عبارة صحيحة عن أبل باي (Apple Pay)؟"],"20":["قلعة الأمان","O6","ص116","قبل إدخال بيانات بطاقتها، لاحظت ريما رابطين لنفس المتجر: http://shop.c"],"21":["قلعة الأمان","O6","ص118","ظهر في صفحة الدفع شعار «Verified by Visa». ماذا يعني هذا الشعار؟"],"22":["قلعة الأمان","O6","ص118","عُرض ختم «نورتون سيل» (Norton Seal) على متجر. متى يمكن عرض هذا الختم؟"],"23":["كشف الاحتيال","O5","ص119","وصل لجود إعلان لمتجر عنوانه: www.brand-sale.bargain يبيع ساعات أصلية ب"],"24":["كشف الاحتيال","O5","ص119","متجر إلكتروني لا يعرض للتواصل إلا نموذج اتصال وبريدًا على ياهو أو جي م"],"25":["كشف الاحتيال","O5","ص116، 119","وصلت رسالة بريد تقول: «أرسلي رقم بطاقتك وكلمة المرور لتأكيد طلبك من مت"]};
 
-// ---------------------------------------------------------------------
-// أدوات الأوراق
-// ---------------------------------------------------------------------
-function headers(name) { return SHEETS[name].map(function (c) { return c[1]; }); }
-function keys(name) { return SHEETS[name].map(function (c) { return c[0]; }); }
-function colOf(name, key) { return keys(name).indexOf(key) + 1; }
+var SHEETS = {
+  Student_File: ['التوقيت', 'رمز الجلسة', 'اسم الطالبة', 'الفصل', 'المجموعة', 'رقم السؤال', 'المحطة', 'الناتج', 'الصفحة',
+    'الخيار النهائي', 'الصحة', 'الزمن (ث)', 'عدد المحاولات', 'الإجابات', 'الإتقان', 'أولى صحيحة', 'نهائية صحيحة', 'الخيارات الخاطئة'],
+  Students: ['التوقيت', 'رمز الجلسة', 'اسم الطالبة', 'الفصل', 'المجموعة', 'الدرجة من 25', 'صحيحة من الأولى', 'صحيحة من الثانية',
+    'خاطئة', 'النسبة %', 'التحصيل %', 'المدة (ث)', 'O1', 'O2', 'O3', 'O4', 'O5', 'O6'],
+  Questions_Analytics: ['رقم السؤال', 'المحطة', 'الناتج', 'الصفحة', 'نص السؤال', 'عدد الطالبات', 'صحيحة من الأولى %',
+    'صحيحة نهائيًا %', 'مؤشر الصعوبة', 'مستوى الصعوبة', 'متوسط المحاولات', 'متوسط الزمن (ث)', 'أكثر خيار خاطئ', 'مرات اختياره', 'نسبة الإتقان %'],
+  Outcomes_Analytics: ['الناتج', 'اسم الناتج', 'صفحات الكتاب', 'الأسئلة التي تقيسه', 'ثالث 3 %', 'ثالث 5 %', 'ثالث 6 %', 'الكل %', 'التحقق'],
+  Results: ['التوقيت', 'المجموعة', 'اسم الطالبة', 'الفصل', 'الدرجة', 'من', 'النسبة']   // المجموعة الضابطة
+};
+var SF = { ts: 0, sid: 1, name: 2, cls: 3, grp: 4, qid: 5, phase: 6, out: 7, page: 8, choice: 9, res: 10, time: 11, att: 12, ans: 13, mas: 14, first: 15, fin: 16, wrong: 17 };
 
-function stamp() { return Utilities.formatDate(new Date(), 'Asia/Riyadh', 'yyyyMMdd-HHmm'); }
+/* ---------- أدوات ---------- */
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function clean_(v, n) {
+  var s = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;       // حماية من حقن المعادلات
+}
+function num_(v, lo, hi) { v = Number(v); return isNaN(v) ? lo : Math.max(lo, Math.min(hi, v)); }
+function round1_(x) { return Math.round(x * 10) / 10; }
 
-function getSheet(name) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var sh = ss.getSheetByName(name);
-  if (!sh && name === 'Results') {
-    // ورقة واحدة قديمة فيها بيانات الإصدار الأول: نعيد تسميتها بدل إنشاء ورقة جديدة
-    var all = ss.getSheets();
-    if (all.length === 1 && all[0].getLastRow() > 0) { all[0].setName('Results'); sh = all[0]; }
+/* ---------- الأوراق ---------- */
+function getSheet_(name) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(name), head = SHEETS[name];
+  if (sh) {
+    var first = sh.getLastRow() ? sh.getRange(1, 1, 1, head.length).getValues()[0].join('|') : '';
+    if (first === head.join('|')) return sh;
+    if (sh.getLastRow() > 0 && name !== 'Results') { sh.setName('_قديمة_' + name + '_' + new Date().getTime()); sh = null; }
+    else if (sh.getLastRow() === 0) { sh.appendRow(head); sh.getRange(1, 1, 1, head.length).setFontWeight('bold'); sh.setFrozenRows(1); return sh; }
+    else return sh;       // Results قديمة: تبقى كما هي
   }
-  // ورقة بعناوين قديمة (نسخة سابقة من الكود): نحفظها باسم جديد ونبدأ ورقة نظيفة
-  if (sh && name !== 'Results' && sh.getLastRow() > 0) {
-    var first = sh.getRange(1, 1, 1, SHEETS[name].length).getValues()[0].join('|');
-    if (first !== headers(name).join('|')) { sh.setName(name + '_قديمة_' + stamp()); sh = null; }
-  }
-  if (!sh) {
-    sh = ss.insertSheet(name);
-    try { sh.setRightToLeft(true); } catch (x) {}
-    var def = ss.getSheetByName('Sheet1') || ss.getSheetByName('ورقة1');
-    if (def && def.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(def);
-  }
-  if (sh.getLastRow() === 0) {
-    sh.appendRow(headers(name));
-    sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, SHEETS[name].length).setFontWeight('bold');
-  }
+  sh = ss.insertSheet(name);
+  sh.appendRow(head); sh.getRange(1, 1, 1, head.length).setFontWeight('bold'); sh.setFrozenRows(1);
+  try { sh.setRightToLeft(true); } catch (e) {}
   return sh;
 }
-
-// شغّليها مرة واحدة يدويًا لتظهر كل الأوراق فورًا (اختياري)
-function setupSheets() { Object.keys(SHEETS).forEach(getSheet); }
-
-function out(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+function setupSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  // الأوراق القديمة من النسخ السابقة: تُعاد تسميتها ولا تُحذف
+  ['Attempts_Log', 'Solo_Attempts', 'Remediation'].forEach(function (n) {
+    var o = ss.getSheetByName(n); if (o) o.setName('_قديمة_' + n + '_' + new Date().getTime());
+  });
+  Object.keys(SHEETS).forEach(getSheet_);
+  var d = ss.getSheetByName('Sheet1') || ss.getSheetByName('ورقة1');
+  if (d && d.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(d);
+  refreshAnalytics_();
 }
-function num(v, d) { var n = Number(v); return (v === '' || v === null || v === undefined || isNaN(n)) ? d : n; }
-function flag(v) { return v ? 1 : 0; }
-function append(name, obj) {
-  getSheet(name).appendRow(keys(name).map(function (k) { return obj[k] === undefined ? '' : obj[k]; }));
+/** تحذف بيانات الطالبات التجريبية وتُبقي العناوين (شغّليها يدويًا قبل بدء التطبيق الفعلي). */
+function clearAllData() {
+  ['Student_File', 'Students', 'Questions_Analytics', 'Outcomes_Analytics', 'Results'].forEach(function (n) {
+    var sh = getSheet_(n); if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, SHEETS[n].length).clearContent();
+  });
 }
 
-// ---------------------------------------------------------------------
-// الاستقبال
-// attempt     : كل ضغطة على خيار           → Attempts_Log
-// ack         : فتحت بطاقة «فهمت»           → تحديث عمود «فهمت» في Attempts_Log
-// solo        : نهاية اللعبة               → Solo_Attempts + Results
-// remediation : بعد أسئلة التحقق           → Remediation
-// بدون action : تطبيق المجموعة الضابطة      → Results
-// ---------------------------------------------------------------------
+/* ---------- الاستقبال ---------- */
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  var locked = false;
   try {
-    lock.waitLock(20000); locked = true;
+    lock.waitLock(20000);
     var d = JSON.parse(e.postData.contents);
-    var a = d.action || 'summary';
-
-    if (a === 'attempt') logAttempt(d);
-    else if (a === 'ack') logAck(d);
-    else if (a === 'solo') { logSolo(d); logResult(d); }
-    else if (a === 'remediation') logRemediation(d);
-    else logResult(d);
-
-    return out({result: 'success'});
+    if (d.action === 'answer') saveAnswer_(d);
+    else if (d.action === 'finish') saveFinish_(d);
+    else saveControl_(d);                      // تطبيق المجموعة الضابطة (بدون action)
+    return json_({ result: 'success' });
   } catch (err) {
-    return out({result: 'error', error: String(err)});
+    return json_({ result: 'error', error: String(err) });
   } finally {
-    if (locked) lock.releaseLock();
+    try { lock.releaseLock(); } catch (x) {}
   }
 }
 
-function logResult(d) {
-  var total = num(d.totalQuestions, 25) || 25, score = num(d.score, 0);
-  append('Results', {
-    time: new Date(), group: d.groupType || 'Unspecified', name: d.studentName || 'Anonymous', cls: d.studentClass || 'N/A',
-    score: score, total: total, pct: (score / total * 100).toFixed(2) + '%',
-    xp: d.xp, streak: d.bestStreak, hints: d.hintsUsed, answers: d.answers ? JSON.stringify(d.answers) : ''
-  });
+function saveControl_(d) {
+  var score = num_(d.score, 0, 25), total = num_(d.totalQuestions, 1, 100) || 25;
+  getSheet_('Results').appendRow([new Date(), clean_(d.groupType, 40) || 'Control Group (ضابطة)', clean_(d.studentName, 60),
+    clean_(d.studentClass, 20), score, total, ((score / total) * 100).toFixed(2) + '%']);
 }
 
-function logAttempt(d) {
-  append('Attempts_Log', {
-    time: new Date(), session: d.sessionId || '', group: d.groupType || '', name: d.studentName || '', cls: d.studentClass || '',
-    qid: num(d.questionId, ''), phase: d.phase || '', outcome: d.outcome || '', page: d.page || '', attempt: num(d.attemptNo, 1),
-    chosen: d.chosenText || '', pos: d.chosenPos || '', correct: flag(d.isCorrect), sec: num(d.timeSec, ''), hint: flag(d.hintUsed), ack: 0
-  });
-}
-
-// يضع 1 في عمود «فهمت» لآخر محاولة مطابقة (الجلسة + السؤال + رقم المحاولة)
-function logAck(d) {
-  var sh = getSheet('Attempts_Log'), vals = sh.getDataRange().getValues();
-  var iS = keys('Attempts_Log').indexOf('session'), iQ = keys('Attempts_Log').indexOf('qid'), iA = keys('Attempts_Log').indexOf('attempt');
-  for (var r = vals.length - 1; r >= 1; r--) {
-    if (String(vals[r][iS]) === String(d.sessionId) && Number(vals[r][iQ]) === Number(d.questionId) && Number(vals[r][iA]) === Number(d.attemptNo)) {
-      sh.getRange(r + 1, colOf('Attempts_Log', 'ack')).setValue(1);
-      return;
-    }
+/** صف واحد لكل (طالبة، سؤال): يُحدَّث إن وصل مرة ثانية، فلا يتكرر. */
+function saveAnswer_(d) {
+  var qid = num_(d.id, 1, 25), meta = QMETA[qid];
+  if (!meta || !d.sessionId || !d.attempts || !d.attempts.length) return;
+  var sh = getSheet_('Student_File'), n = sh.getLastRow();
+  var sid = clean_(d.sessionId, 40), at = d.attempts.slice(0, 2);
+  var last = at[at.length - 1], first = !!(at[0] && at[0].ok), fin = !!last.ok;
+  var wrong = at.filter(function (a) { return !a.ok; }).map(function (a) { return clean_(a.text, 160); }).join(' || ');
+  var row = [new Date(), sid, clean_(d.studentName, 60), clean_(d.studentClass, 20), clean_(d.groupType, 40), qid, meta[0], meta[1], meta[2],
+    clean_(last.text, 160), first ? 'صحيحة من الأولى' : fin ? 'صحيحة من الثانية' : 'خاطئة', round1_(num_(d.timeSec, 0, 3600)), at.length,
+    at.map(function (a) { return clean_(a.pos, 3); }).join(' ← '), first ? 'متقن' : fin ? 'جزئي' : 'لم تتقن', first ? 1 : 0, fin ? 1 : 0, wrong];
+  var hit = 0;
+  if (n > 1) {
+    var keys = sh.getRange(2, 2, n - 1, 5).getValues();      // sid .. qid
+    for (var i = 0; i < keys.length; i++) if (keys[i][0] === sid && Number(keys[i][4]) === qid) { hit = i + 2; break; }
   }
+  if (hit) sh.getRange(hit, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
 }
 
-function logSolo(d) {
-  var total = num(d.totalQuestions, 25) || 25, m = d.mastery || {};
-  var weighted = num(d.weightedScore, num(d.score, 0));
-  var row = {
-    time: new Date(), session: d.sessionId || '', group: d.groupType || '', name: d.studentName || '', cls: d.studentClass || '',
-    stations: num(d.stations, ''), first: num(d.firstCorrect, num(d.score, 0)), achv: num(d.achievementPct, ''),
-    score: weighted, pct: Math.round(weighted / total * 1000) / 10,
-    xp: num(d.xp, 0), streak: num(d.bestStreak, 0), hints: num(d.hintsUsed, 0), badges: (d.badges || []).join('، '),
-    plan: (d.plan || []).join('، '), duration: num(d.durationSec, ''), attempts: num(d.totalAttempts, '')
-  };
-  OUTCOMES.forEach(function (o) { row[o] = m[o] !== undefined ? num(m[o], '') : ''; });
-  append('Solo_Attempts', row);
+function saveFinish_(d) {
+  if (!d.sessionId) return;
+  // تعويض أي سؤال لم يصل (انقطاع الشبكة) من الحمولة الكاملة
+  (d.answers || []).slice(0, 25).forEach(function (a) {
+    saveAnswer_({ id: a.id, sessionId: d.sessionId, studentName: d.studentName, studentClass: d.studentClass, groupType: d.groupType, attempts: a.attempts, timeSec: a.timeSec });
+  });
+  var sh = getSheet_('Students'), n = sh.getLastRow(), sid = clean_(d.sessionId, 40);
+  var first = num_(d.firstCorrect, 0, 25), second = num_(d.secondCorrect, 0, 25), wrong = num_(d.wrong, 0, 25), score = first + second * 0.5, m = d.mastery || {};
+  var row = [new Date(), sid, clean_(d.studentName, 60), clean_(d.studentClass, 20), clean_(d.groupType, 40), score, first, second, wrong,
+    round1_(score / 25 * 100), round1_((first + second) / 25 * 100), num_(d.durationSec, 0, 86400)]
+    .concat(['O1', 'O2', 'O3', 'O4', 'O5', 'O6'].map(function (o) { return m[o] == null ? '' : num_(m[o], 0, 100); }));
+  var hit = 0;
+  if (n > 1) { var ids = sh.getRange(2, 2, n - 1, 1).getValues(); for (var i = 0; i < ids.length; i++) if (ids[i][0] === sid) { hit = i + 2; break; } }
+  if (hit) sh.getRange(hit, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+  refreshAnalytics_();
 }
 
-function logRemediation(d) {
-  (d.items || []).forEach(function (it) {
-    append('Remediation', {
-      time: new Date(), session: d.sessionId || '', group: d.groupType || '', name: d.studentName || '', cls: d.studentClass || '',
-      outcome: it.outcome || '', before: num(it.before, ''), after: num(it.after, ''), status: it.status || ''
+/* ---------- التحليل ---------- */
+function readAll_(name) {
+  var sh = getSheet_(name), n = sh.getLastRow();
+  return n > 1 ? sh.getRange(2, 1, n - 1, SHEETS[name].length).getValues() : [];
+}
+function iso_(v) { try { return v ? new Date(v).toISOString() : ''; } catch (e) { return String(v); } }
+
+function compute_() {
+  var rows = readAll_('Student_File'), byQ = {}, byO = {};
+  rows.forEach(function (r) {
+    var q = Number(r[SF.qid]); (byQ[q] = byQ[q] || []).push(r);
+    var o = r[SF.out]; (byO[o] = byO[o] || []).push(r);
+  });
+  var analytics = [];
+  Object.keys(QMETA).forEach(function (k) {
+    var q = Number(k), m = QMETA[k], R = byQ[q] || [], n = R.length, cnt = {}, top = '', topN = 0;
+    R.forEach(function (r) { String(r[SF.wrong] || '').split(' || ').forEach(function (t) { if (t) cnt[t] = (cnt[t] || 0) + 1; }); });
+    Object.keys(cnt).forEach(function (t) { if (cnt[t] > topN) { top = t; topN = cnt[t]; } });
+    var f = n ? R.filter(function (r) { return r[SF.first] == 1; }).length / n * 100 : 0;
+    var fn = n ? R.filter(function (r) { return r[SF.fin] == 1; }).length / n * 100 : 0;
+    var ms = n ? R.reduce(function (s, r) { return s + (r[SF.mas] === 'متقن' ? 1 : r[SF.mas] === 'جزئي' ? 0.5 : 0); }, 0) / n * 100 : 0;
+    var diff = n ? 100 - f : '';
+    analytics.push({
+      qid: q, phase: m[0], outcome: m[1], page: m[2], text: m[3], n: n, firstPct: round1_(f), finalPct: round1_(fn), diff: diff === '' ? '' : round1_(diff),
+      level: !n ? '' : diff >= 50 ? 'صعب' : diff >= 25 ? 'متوسط' : 'سهل',
+      avgAtt: n ? round1_(R.reduce(function (s, r) { return s + Number(r[SF.att]); }, 0) / n) : '',
+      avgSec: n ? round1_(R.reduce(function (s, r) { return s + Number(r[SF.time]); }, 0) / n) : '',
+      topWrong: top, topWrongN: topN, masteryPct: round1_(ms)
     });
   });
+  analytics.sort(function (a, b) { return (b.n ? b.diff : -1) - (a.n ? a.diff : -1) || a.qid - b.qid; });   // الأصعب أولًا
+
+  var outcomes = Object.keys(OUTCOMES).map(function (o) {
+    var R = byO[o] || [], qs = Object.keys(QMETA).filter(function (k) { return QMETA[k][1] === o; }).map(Number);
+    function pct(list) { return list.length ? Math.round(list.filter(function (r) { return r[SF.first] == 1; }).length / list.length * 100) : null; }
+    var per = CLASSES.map(function (c) { return pct(R.filter(function (r) { return r[SF.cls] === c; })); }), all = pct(R);
+    return { code: o, name: OUTCOMES[o][0], pages: OUTCOMES[o][1], qs: qs, byClass: per, all: all,
+      status: all === null ? '' : all >= MASTERY_AT ? 'متحقق' : all >= 60 ? 'يقترب من التحقق' : 'لم يتحقق' };
+  });
+  return { analytics: analytics, outcomes: outcomes };
 }
 
-// ---------------------------------------------------------------------
-// تحليل الأسئلة (مرتب من الأصعب): يُحدَّث عند فتح لوحة المعلمة
-// يعتمد على المحاولة الأولى. «استخدام التغذية» = نسبة من فتحن بطاقة «فهمت» في السؤال.
-// ---------------------------------------------------------------------
-function refreshAnalytics() {
-  var K = keys('Attempts_Log'), ix = {}; K.forEach(function (k, i) { ix[k] = i; });
-  var vals = getSheet('Attempts_Log').getDataRange().getValues().slice(1);
-  var qs = {};
-  vals.forEach(function (r) {
-    var q = num(r[ix.qid], 0); if (!q) return;
-    var s = qs[q] || (qs[q] = {id: q, phase: '', outcome: '', page: '', n: 0, ok: 0, time: 0, tn: 0, wrong: {}, acks: {}});
-    if (Number(r[ix.ack]) === 1) s.acks[String(r[ix.session])] = true;
-    if (num(r[ix.attempt], 1) !== 1) return;
-    s.phase = r[ix.phase] || s.phase; s.outcome = r[ix.outcome] || s.outcome; s.page = r[ix.page] || s.page; s.n++;
-    if (Number(r[ix.correct]) === 1) s.ok++;
-    else { var w = String(r[ix.chosen]); s.wrong[w] = (s.wrong[w] || 0) + 1; }
-    if (r[ix.sec] !== '' && !isNaN(Number(r[ix.sec]))) { s.time += Number(r[ix.sec]); s.tn++; }
-  });
-
-  var now = new Date(), list = [];
-  Object.keys(qs).forEach(function (k) {
-    var s = qs[k]; if (!s.n) return;
-    var p = s.ok / s.n, top = '', topN = 0;
-    Object.keys(s.wrong).forEach(function (w) { if (s.wrong[w] > topN) { top = w; topN = s.wrong[w]; } });
-    list.push({
-      qid: s.id, phase: s.phase, outcome: s.outcome, page: s.page, n: s.n, ok: s.ok,
-      p: Math.round(p * 1000) / 1000, level: p >= 0.8 ? 'سهل' : p >= 0.5 ? 'متوسط' : 'صعب',
-      ackPct: Math.round(Object.keys(s.acks).length / s.n * 1000) / 10,
-      avgSec: s.tn ? Math.round(s.time / s.tn * 10) / 10 : '', topWrong: top, topWrongN: topN
-    });
-  });
-  list.sort(function (a, b) { return a.p - b.p || a.qid - b.qid; }); // الأصعب أولًا
-
-  var sh = getSheet('Questions_Analytics'), w = SHEETS.Questions_Analytics.length;
+function writeTable_(name, list) {
+  var sh = getSheet_(name), w = SHEETS[name].length;
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, w).clearContent();
-  if (list.length) {
-    sh.getRange(2, 1, list.length, w).setValues(list.map(function (r) {
-      r.updated = now;
-      return keys('Questions_Analytics').map(function (k) { return r[k]; });
-    }));
-  }
-  return list;
+  if (list.length) sh.getRange(2, 1, list.length, w).setValues(list);
 }
+function refreshAnalytics_() {
+  var c = compute_();
+  writeTable_('Questions_Analytics', c.analytics.map(function (a) {
+    return [a.qid, a.phase, a.outcome, a.page, a.text, a.n, a.n ? a.firstPct : '', a.n ? a.finalPct : '', a.diff, a.level, a.avgAtt, a.avgSec, a.topWrong, a.topWrongN || '', a.n ? a.masteryPct : ''];
+  }));
+  writeTable_('Outcomes_Analytics', c.outcomes.map(function (o) {
+    return [o.code, o.name, o.pages, o.qs.join('، ')].concat(o.byClass.map(function (v) { return v === null ? '' : v; })).concat([o.all === null ? '' : o.all, o.status]);
+  }));
+}
+/** إن غيّرتِ بيانات الأوراق يدويًا، شغّليها لتحديث ورقتي التحليل. */
+function refreshNow() { refreshAnalytics_(); }
 
-// ---------------------------------------------------------------------
-// لوحة المعلمة
-// ---------------------------------------------------------------------
-function iso(v) { return v instanceof Date ? v.toISOString() : String(v); }
-
+/* ---------- لوحة المعلمة ---------- */
 function doGet(e) {
   var p = (e && e.parameter) || {};
-  if (p.action !== 'results') return out({result: 'ok'});
-
-  if (String(p.pin) !== TEACHER_PIN) {
-    Utilities.sleep(1500); // إبطاء محاولات التخمين
-    return out({result: 'denied'});
-  }
-
-  var rk = keys('Results');
-  var values = getSheet('Results').getDataRange().getValues();
-  if (values.length && !(values[0][0] instanceof Date)) values = values.slice(1); // تخطي العناوين
-  var rows = values.map(function (r) {
-    var answers = null;
-    try { answers = r[rk.indexOf('answers')] ? JSON.parse(r[rk.indexOf('answers')]) : null; } catch (x) {}
-    return {
-      time: iso(r[0]), group: String(r[1]), name: String(r[2]), cls: String(r[3]),
-      score: Number(r[4]) || 0, total: Number(r[5]) || 25, pct: String(r[6]),
-      xp: r[7], streak: r[8], hints: r[9], answers: answers
-    };
+  if (p.action !== 'results') return json_({ result: 'ok', service: 'souq-alaman' });
+  if (String(p.pin || '') !== TEACHER_PIN) return json_({ result: 'denied' });
+  var c = compute_();
+  var students = readAll_('Students').map(function (r) {
+    return { time: iso_(r[0]), sid: r[1], name: r[2], cls: r[3], group: r[4], score: r[5], first: r[6], second: r[7], wrong: r[8], pct: r[9], achv: r[10], sec: r[11],
+      mastery: { O1: r[12], O2: r[13], O3: r[14], O4: r[15], O5: r[16], O6: r[17] } };
   });
-
-  var sk = keys('Solo_Attempts');
-  var solo = getSheet('Solo_Attempts').getDataRange().getValues().slice(1).map(function (r) {
-    var o = {}; sk.forEach(function (k, i) { o[k] = r[i]; });
-    var m = {}; OUTCOMES.forEach(function (c) { m[c] = o[c] === '' ? null : Number(o[c]); });
-    return {
-      time: iso(o.time), session: o.session, group: String(o.group), name: String(o.name), cls: String(o.cls),
-      stations: o.stations, first: o.first, achv: o.achv, score: o.score, pct: o.pct, xp: o.xp, streak: o.streak,
-      hints: o.hints, badges: String(o.badges), mastery: m, plan: String(o.plan), duration: o.duration, attempts: o.attempts
-    };
+  var answers = readAll_('Student_File').map(function (r) {
+    return { sid: r[SF.sid], name: r[SF.name], cls: r[SF.cls], qid: r[SF.qid], outcome: r[SF.out], res: r[SF.res], sec: r[SF.time], att: r[SF.att],
+      ans: r[SF.ans], mas: r[SF.mas], first: r[SF.first], fin: r[SF.fin] };
   });
-
-  return out({result: 'ok', rows: rows, solo: solo, analytics: refreshAnalytics()});
+  var control = readAll_('Results').map(function (r) { return { time: iso_(r[0]), group: r[1], name: r[2], cls: r[3], score: r[4], total: r[5], pct: r[6] }; });
+  return json_({ result: 'ok', students: students, answers: answers, analytics: c.analytics, outcomes: c.outcomes, control: control });
 }

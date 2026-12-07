@@ -94,11 +94,20 @@ table.heat td.cell small{color:inherit;opacity:.75;font-weight:500}
 .minibar{display:inline-block;width:54px;height:7px;border-radius:99px;background:var(--ink-3);overflow:hidden;vertical-align:middle;margin-inline-start:8px}
 .minibar span{display:block;height:100%;background:var(--mint)}
 .minibar span.lo{background:var(--hibiscus)}.minibar span.mid{background:var(--saffron)}
+
+.tag2{display:inline-block;padding:0 9px;border-radius:99px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.tag2.hi{background:var(--mint)}.tag2.mid{background:var(--saffron)}.tag2.lo{background:var(--hibiscus);color:#fff}
+tr.st{cursor:pointer}tr.st:hover td{background:var(--ink-2)}
+tr.dt td{background:var(--ink-2);padding:12px 16px}
+.dtg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px;font-size:14px}
+.dtg div{display:flex;gap:8px;align-items:baseline}
+.dtg b{min-width:32px}
+.ok{color:var(--mint)}.rc{color:var(--peri)}.no{color:#ff7c9c}
+.hint{color:var(--linen-2);font-size:13px}
 </style>
 </head>
 <body>
 
-<!-- بوابة الرقم السري -->
 <section class="gate" id="gate">
   <h1>لوحة المعلمة</h1>
   <p style="color:#4a5c63;margin:6px 0 0">أدخلي الرقم السري لعرض النتائج</p>
@@ -110,7 +119,6 @@ table.heat td.cell small{color:inherit;opacity:.75;font-weight:500}
   </form>
 </section>
 
-<!-- اللوحة -->
 <main class="wrap hidden" id="dash">
   <div class="top">
     <div><h1>لوحة المعلمة</h1><div class="muted">سوق الأمان — المهارات الرقمية، الصف الثالث المتوسط</div></div>
@@ -121,67 +129,55 @@ table.heat td.cell small{color:inherit;opacity:.75;font-weight:500}
     </div>
   </div>
   <div class="status muted" id="status"></div>
-
   <nav class="tabs" aria-label="أقسام اللوحة">
-    <a href="#s-class">الإتقان حسب الفصل</a>
-    <a href="#s-outcomes">نواتج الوحدة</a>
-    <a href="#s-students">الطالبات</a>
-    <a href="#s-questions">الأسئلة</a>
+    <a href="#s-outcomes">نواتج التعلم</a><a href="#s-class">الإتقان حسب الفصل</a><a href="#s-questions">صعوبة الأسئلة</a><a href="#s-students">الطالبات</a>
   </nav>
-
   <div class="cards" id="cards"></div>
 
-  <!-- 1 -->
-  <section class="blk" id="s-class">
-    <h2>إتقان النواتج حسب الفصل</h2>
-    <p class="note">متوسط إتقان الطالبات في كل ناتج، من المحاولة الأولى، في المجموعة التجريبية (ورقة Solo_Attempts). الخلية تعرض النسبة وعدد الطالبات.</p>
-    <div class="tbl"><table class="heat" id="heat"></table></div>
-    <div class="legend"><span><i class="hi"></i>80% فأكثر: متقن</span><span><i class="mid"></i>60 إلى 79%: يقترب من الإتقان</span><span><i class="lo"></i>أقل من 60%: يحتاج علاجًا</span></div>
-  </section>
-
-  <!-- 2 -->
   <section class="blk" id="s-outcomes">
-    <h2>نواتج التعلم للوحدة كاملة</h2>
-    <p class="note">لكل ناتج: الأسئلة التي تقيس تحققه. لون كل سؤال يدل على نسبة الإجابة الصحيحة من المحاولة الأولى.</p>
+    <h2>نواتج التعلم للوحدة وتحققها</h2>
+    <p class="note">لكل ناتج: الأسئلة التي تقيسه ونسبة تحققه (الإجابة الصحيحة من المحاولة الأولى). يعدّ الناتج متحققًا عند 80% فأكثر.</p>
     <div class="ogrid" id="ogrid"></div>
     <div class="legend"><span><i class="hi"></i>80% فأكثر</span><span><i class="mid"></i>50 إلى 79%</span><span><i class="lo"></i>أقل من 50%</span><span><i style="background:var(--ink-3)"></i>لا بيانات بعد</span></div>
   </section>
 
-  <!-- 3 -->
+  <section class="blk" id="s-class">
+    <h2>إتقان النواتج حسب الفصل</h2>
+    <p class="note">نسبة الإجابات الصحيحة من المحاولة الأولى في أسئلة كل ناتج، لكل فصل.</p>
+    <div class="tbl"><table class="heat" id="heat"></table></div>
+    <div class="legend"><span><i class="hi"></i>80% فأكثر: متحقق</span><span><i class="mid"></i>60 إلى 79%: يقترب</span><span><i class="lo"></i>أقل من 60%: لم يتحقق</span></div>
+  </section>
+
+  <section class="blk" id="s-questions">
+    <h2>صعوبة الأسئلة وأكثر خيار خاطئ</h2>
+    <p class="note">مرتبة من الأصعب. مؤشر الصعوبة = 100 − نسبة الصحيحة من المحاولة الأولى (صعب 50 فأكثر، متوسط 25 إلى 49، سهل أقل من 25).</p>
+    <div class="tbl"><table>
+      <thead><tr><th>السؤال</th><th>الناتج</th><th>الصفحة</th><th>الطالبات</th><th>صحيحة من الأولى</th><th>صحيحة نهائيًا</th><th>الصعوبة</th><th>متوسط المحاولات</th><th>متوسط الزمن</th><th>أكثر خيار خاطئ</th></tr></thead>
+      <tbody id="qrows"></tbody>
+    </table></div>
+  </section>
+
   <section class="blk" id="s-students">
     <h2>تحليل الطالبات</h2>
-    <p class="note">التحصيل: الإجابات الصحيحة بعد المحاولتين. أولى صحيحة: الصحيحة من المحاولة الأولى. الدرجة: 1 للصحيحة من الأولى و0.5 للصحيحة من الثانية. طالبات الضابطة يظهرن بدرجة المحاولة الواحدة.</p>
+    <p class="note">اضغطي على اسم الطالبة لترين ملفها: السؤال، الصحة، الزمن، عدد المحاولات، الإجابات، والإتقان. الدرجة: 1 للصحيحة من الأولى و0.5 للصحيحة من الثانية. التحصيل: الصحيحة بعد المحاولتين ÷ 25.</p>
     <div class="filters">
-      <select id="f-group" aria-label="المجموعة"><option value="">كل المجموعات</option><option value="E">التجريبية</option><option value="C">الضابطة</option></select>
       <select id="f-class" aria-label="الفصل"><option value="">كل الفصول</option></select>
       <input id="f-q" type="search" placeholder="ابحثي بالاسم" aria-label="بحث بالاسم">
     </div>
     <div class="tbl"><table>
-      <thead><tr><th>الاسم</th><th>الفصل</th><th>المحطات</th><th>التحصيل</th><th>أولى صحيحة</th><th>الدرجة</th><th>النسبة</th><th>النقاط</th><th>التلميحات</th><th>التاريخ</th></tr></thead>
+      <thead><tr><th>الاسم</th><th>الفصل</th><th>الدرجة من 25</th><th>صحيحة من الأولى</th><th>من الثانية</th><th>خاطئة</th><th>التحصيل</th><th>المدة</th><th>التاريخ</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
-  </section>
-
-  <!-- 4 -->
-  <section class="blk" id="s-questions">
-    <h2>تحليل الأسئلة (Questions_Analytics)</h2>
-    <p class="note">مرتبة من الأصعب. «استخدام التغذية» = نسبة من فتحن بطاقة «فهمت» في السؤال.</p>
-    <div class="tbl"><table>
-      <thead><tr><th>المحطة</th><th>الناتج</th><th>ص</th><th>الطالبات</th><th>صحيحة أولى</th><th>استخدام التغذية</th><th>متوسط الزمن</th><th>المشتت الأكثر اختيارًا</th></tr></thead>
-      <tbody id="qrows"></tbody>
-    </table></div>
+    <p class="note" id="ctrl" style="margin-top:12px"></p>
   </section>
 </main>
 
 <script>
-// نفس رابط Google Apps Script المستخدم في اللعبة
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxAakG-O6W3YsOSMMPkkLqB3V5Q04z9KYPW0zEuVh0uKxDPeaWXO5WZXZptl00ErUjj/exec';
-
 const $ = id => document.getElementById(id);
-let ALL = [], SOLO = [], ANALYTICS = [], PIN = '';
-const CLASSES_DEFAULT = ['ثالث 3','ثالث 5','ثالث 6'];
+const CLASSES = ['ثالث 3','ثالث 5','ثالث 6'];
+let D = {students:[],answers:[],analytics:[],outcomes:[],control:[]}, PIN = '';
 
-/* ---------- مصفوفة النواتج (مصفوفة نواتج الوحدة الثالثة) ---------- */
 const OUTCOMES = [
  {id:'O1',name:'التعرف على النماذج الأساسية للتجارة الإلكترونية',content:'تمييز نماذج التبادل التجاري الثلاثة: شركة لشركة (B2B)، شركة لمستهلك (B2C)، ومستهلك لمستهلك (C2C)، وتطبيقاتها الواقعية مثل FBA وأمازون وإيباي.',bloom:'الفهم والتطبيق',pages:'100 - 101'},
  {id:'O2',name:'استخدام المتجر الإلكتروني للتسوق عبر الإنترنت وتقييم التجربة',content:'تصفح المتاجر الإلكترونية، تصفية المنتجات، استخدام سلة المشتريات، وتقييم جودة وتصميم المتجر وتجربة المستخدم وفق المعايير المعتمدة.',bloom:'التطبيق والتحليل والتقييم',pages:'102 - 107'},
@@ -190,189 +186,152 @@ const OUTCOMES = [
  {id:'O5',name:'الكشف عن عمليات الاحتيال عبر الإنترنت والوقاية منها',content:'التعرف على مؤشرات الخطر والاحتيال (العروض الخيالية، البريد المجاني، النطاقات الغريبة، وطلب البيانات المصرفية)، واتخاذ السلوك الوقائي.',bloom:'التحليل والتقييم',pages:'116 ، 119'},
  {id:'O6',name:'التعرف على إشارات الثقة عند التسوق عبر الإنترنت',content:'التحقق من علامات الأمان المعتمدة (مثل Verified by Visa، نورتون سيل Norton Seal، والشهادات الرقمية للمتجر) لضمان موثوقية البائع.',bloom:'الفهم والتحليل',pages:'116 - 118'}
 ];
-
-/* الأسئلة وناتجها وصفحتها (من بنك أسئلة اللعبة) */
 const QMETA = [{"id":1,"oc":"O1","pg":"ص99","ph":"بوابة المحققة","t":"تقول لمى: «سمعت أن التجارة الإلكترونية تعني بيع المنتجات المادية فقط». ما التصحيح الصحيح؟"},{"id":2,"oc":"O2","pg":"ص100","ph":"بوابة المحققة","t":"ريم تريد شراء حقيبة من متجر إلكتروني، لكنها قلقة. أيّ مما يلي يُعدّ من عيوب التجارة الإلكت…"},{"id":3,"oc":"O1","pg":"ص101","ph":"بوابة المحققة","t":"متجر صغير يخزّن منتجاته الأكثر طلبًا في مخازن أمازون، وأمازون تغلّفها وتشحنها للمشترين وتق…"},{"id":4,"oc":"O1","pg":"ص101","ph":"ملف المتجر","t":"سارة باعت دراجتها المستعملة لمستهلكة أخرى عبر موقع للمزادات على الإنترنت مثل إيباي (eBay).…"},{"id":5,"oc":"O1","pg":"ص101","ph":"ملف المتجر","t":"مصنع ملابس يبيع منتجاته مباشرة للمستهلكين عبر موقعه الإلكتروني. أي نموذج يمثله؟"},{"id":6,"oc":"O1","pg":"ص100–101","ph":"ملف المتجر","t":"شركة تتبادل مع شركة أخرى أدلة المنتجات والمنتجات نفسها عبر منصة إلكترونية لإتمام الصفقات. …"},{"id":7,"oc":"O1","pg":"ص102","ph":"تحقيق السوق","t":"منصة متخصصة تستخدمها شركة جنرال إلكتريك (GE) لعرض البضائع والخدمات الموجهة لفئة محددة من ا…"},{"id":8,"oc":"O2","pg":"ص102","ph":"تحقيق السوق","t":"أيّ مما يلي مثال على السلع الافتراضية (Virtual goods) كما ورد في الكتاب؟"},{"id":9,"oc":"O2","pg":"ص100","ph":"تحقيق السوق","t":"متجر إلكتروني يرغب في التوسع خارج مدينته. أيّ ميزة للتجارة الإلكترونية تخدمه أكثر وفق الكت…"},{"id":10,"oc":"O2","pg":"ص106","ph":"تجربة التسوق","t":"في متجر My giftshop اخترتِ الدبابيس. ما الترتيب الصحيح للخطوات حتى يظهر المنتج في سلة المش…"},{"id":11,"oc":"O2","pg":"ص107","ph":"تجربة التسوق","t":"في صفحة المتجر ظهر سعر الدبابيس هكذا: 4,99 مشطوبًا ثم 3,99. ماذا يعني ذلك؟"},{"id":12,"oc":"O3","pg":"ص120","ph":"تجربة التسوق","t":"تريد نورة إضافة عنوانها في المتجر لإرسال المنتج إليه. ما الخطوات الصحيحة؟"},{"id":13,"oc":"O3","pg":"ص122–123","ph":"تجربة التسوق","t":"وصلتِ إلى صفحة إتمام الطلب وتريدين الدفع عند استلام المنتج. ما الإجراء الصحيح؟"},{"id":14,"oc":"O3","pg":"ص123","ph":"تجربة التسوق","t":"أنهت هدى طلبها من المتجر على جهاز مشترك في مركز مصادر التعلم. ما التصرف الأكثر أمانًا بعد …"},{"id":15,"oc":"O4","pg":"ص112","ph":"مختبر الدفع","t":"شركة ترسل أوامر الشراء والفواتير وتأكيدات الدفع إلكترونيًا إلى شركة أخرى بدلًا من الأوراق.…"},{"id":16,"oc":"O4","pg":"ص113","ph":"مختبر الدفع","t":"منظومة دفع وطنية في المملكة العربية السعودية تدعم عمليات الدفع عبر نقاط البيع والمتاجر الإ…"},{"id":17,"oc":"O4","pg":"ص113","ph":"مختبر الدفع","t":"لمست ليان هاتفها بجهاز الدفع في المتجر فتمت العملية دون إدخال البطاقة. ما التقنية المستخدم…"},{"id":18,"oc":"O4","pg":"ص115","ph":"مختبر الدفع","t":"تريد أم خالد طريقة دفع تُدخل فيها بيانات بطاقتها مرة واحدة فقط وتحافظ على سرية معلوماتها، …"},{"id":19,"oc":"O4","pg":"ص114–115","ph":"مختبر الدفع","t":"أي عبارة صحيحة عن أبل باي (Apple Pay)؟"},{"id":20,"oc":"O6","pg":"ص116","ph":"قلعة الأمان","t":"قبل إدخال بيانات بطاقتها، لاحظت ريما رابطين لنفس المتجر: http://shop.com و https://shop.co…"},{"id":21,"oc":"O6","pg":"ص118","ph":"قلعة الأمان","t":"ظهر في صفحة الدفع شعار «Verified by Visa». ماذا يعني هذا الشعار؟"},{"id":22,"oc":"O6","pg":"ص118","ph":"قلعة الأمان","t":"عُرض ختم «نورتون سيل» (Norton Seal) على متجر. متى يمكن عرض هذا الختم؟"},{"id":23,"oc":"O5","pg":"ص119","ph":"كشف الاحتيال","t":"وصل لجود إعلان لمتجر عنوانه: www.brand-sale.bargain يبيع ساعات أصلية بخصم 90%. ما إشارات ا…"},{"id":24,"oc":"O5","pg":"ص119","ph":"كشف الاحتيال","t":"متجر إلكتروني لا يعرض للتواصل إلا نموذج اتصال وبريدًا على ياهو أو جي ميل وليس بريدًا خاصًا…"},{"id":25,"oc":"O5","pg":"ص116، 119","ph":"كشف الاحتيال","t":"وصلت رسالة بريد تقول: «أرسلي رقم بطاقتك وكلمة المرور لتأكيد طلبك من متجرنا». ما التصرف الص…"}];
 
-/* ---------- الاتصال ---------- */
-function isExp(r){ return /experimental|تجريبي/i.test(r.group); }
-
 async function load(pin){
-  if(!SCRIPT_URL || SCRIPT_URL.indexOf('YOUR_GOOGLE')===0) throw new Error('config');
-  const url = SCRIPT_URL + (SCRIPT_URL.includes('?')?'&':'?') + 'action=results&pin=' + encodeURIComponent(pin);
-  const res = await fetch(url);
+  if(!SCRIPT_URL) throw new Error('config');
+  const res = await fetch(SCRIPT_URL + '?action=results&pin=' + encodeURIComponent(pin));
   const j = await res.json();
   if(j.result === 'denied') throw new Error('denied');
-  if(j.result !== 'ok') throw new Error('server');
-  SOLO = j.solo || []; ANALYTICS = j.analytics || [];
-  return j.rows || [];
+  if(j.result !== 'ok' || !j.students) throw new Error('server');
+  D = j;
 }
-
 $('gate-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const pin = $('pin').value.trim();
   if(!pin){ $('gate-err').textContent='اكتبي الرقم السري.'; return; }
   $('gate-btn').disabled = true; $('gate-err').textContent='';
-  try{
-    ALL = await load(pin); PIN = pin;
-    sessionStorage.setItem('tp', pin);
-    openDash();
-  }catch(err){
-    $('gate-err').textContent =
-      err.message==='denied' ? 'الرقم السري غير صحيح.' :
-      err.message==='config' ? 'لم يُضبط رابط Apps Script في الملف بعد.' :
+  try{ await load(pin); PIN = pin; sessionStorage.setItem('tp', pin); openDash(); }
+  catch(err){
+    $('gate-err').textContent = err.message==='denied' ? 'الرقم السري غير صحيح.' :
+      err.message==='server' ? 'الرد غير متوقع. انشري نسخة جديدة من Apps Script ثم شغّلي setupSheets.' :
       'تعذر الاتصال بالجدول. تأكدي من نشر Apps Script بصلاحية Anyone.';
   }finally{ $('gate-btn').disabled=false; $('pin').value=''; }
 });
-
-$('logout').addEventListener('click',()=>{sessionStorage.removeItem('tp');PIN='';ALL=[];SOLO=[];ANALYTICS=[];$('dash').classList.add('hidden');$('gate').classList.remove('hidden')});
+$('logout').addEventListener('click',()=>{sessionStorage.removeItem('tp');PIN='';$('dash').classList.add('hidden');$('gate').classList.remove('hidden')});
 $('refresh').addEventListener('click',async()=>{
   $('refresh').disabled=true;
-  try{ALL=await load(PIN);openDash()}catch(e){$('status').textContent='تعذر التحديث.'}
+  try{await load(PIN);openDash()}catch(e){$('status').textContent='تعذر التحديث.'}
   $('refresh').disabled=false;
 });
 
-/* ---------- أدوات ---------- */
 const mean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0;
-const sd = a => { if(a.length<2) return 0; const m=mean(a); return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)); };
 const r1 = x => Math.round(x*10)/10;
 const lvl = p => p>=80?'hi':p>=60?'mid':'lo';
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function td(text,cls){return el('td',cls,text)}
-const expSolo = () => SOLO.filter(isExp);
 const fdate = t => t ? new Date(t).toLocaleDateString('ar-SA') : '';
+const fdur = s => s===''||s==null ? '—' : Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 
 function openDash(){
   $('gate').classList.add('hidden'); $('dash').classList.remove('hidden');
-  const cls=[...new Set([...CLASSES_DEFAULT,...SOLO.map(r=>r.cls),...ALL.map(r=>r.cls)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar',{numeric:true}));
+  const cls=[...new Set([...CLASSES,...D.students.map(r=>r.cls)].filter(Boolean))];
   const sel=$('f-class'), cur=sel.value; sel.innerHTML='';
   sel.appendChild(Object.assign(el('option'),{value:'',textContent:'كل الفصول'}));
   cls.forEach(c=>sel.appendChild(Object.assign(el('option'),{value:c,textContent:c})));
   sel.value=cur;
-  $('status').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA')} — ${expSolo().length} طالبة أنهين اللعبة، و${ALL.filter(r=>!isExp(r)).length} من الضابطة`;
-  render(CLASSES_DEFAULT.concat(cls.filter(c=>!CLASSES_DEFAULT.includes(c))));
+  $('status').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA')} — ${D.students.length} طالبة أنهين اللعبة`;
+  renderCards(); renderOutcomes(); renderHeat(); renderQuestions(); renderStudents();
 }
 
-/* ---------- ملخص ---------- */
+/* ملخص */
 function renderCards(){
-  const E=ALL.filter(isExp), C=ALL.filter(r=>!isExp(r)), S=expSolo();
+  const S=D.students, box=$('cards'); box.innerHTML='';
   const card=(cls,title,big,small)=>{const c=el('div','card '+cls);c.appendChild(el('h3','',title));c.appendChild(el('div','n',big));c.appendChild(el('small','',small));return c};
-  const box=$('cards'); box.innerHTML='';
-  box.appendChild(card('exp','التجريبية — متوسط أولى صحيحة',E.length?r1(mean(E.map(r=>r.score)))+' / 25':'—',`${E.length} طالبة`+(E.length>1?` — الانحراف المعياري ${r1(sd(E.map(r=>r.score)))}`:'')));
-  box.appendChild(card('','الضابطة — متوسط الدرجة',C.length?r1(mean(C.map(r=>r.score)))+' / 25':'—',`${C.length} طالبة`+(C.length>1?` — الانحراف المعياري ${r1(sd(C.map(r=>r.score)))}`:'')));
-  const ach=S.map(r=>r.achv).filter(v=>typeof v==='number');
-  box.appendChild(card('exp','متوسط التحصيل بعد المحاولتين',ach.length?r1(mean(ach))+'%':'—',`${S.length} طالبة أنهين اللعبة`));
+  box.appendChild(card('exp','طالبات أنهين اللعبة',String(S.length),CLASSES.map(c=>c+': '+S.filter(r=>r.cls===c).length).join(' — ')));
+  box.appendChild(card('exp','متوسط الدرجة',S.length?r1(mean(S.map(r=>r.score)))+' / 25':'—','1 للأولى، 0.5 للثانية'));
+  box.appendChild(card('','متوسط التحصيل',S.length?r1(mean(S.map(r=>r.achv)))+'%':'—','بعد المحاولتين'));
+  const hard=D.analytics.filter(a=>a.n)[0];
+  box.appendChild(card('','أصعب سؤال',hard?'س'+hard.qid:'—',hard?`صحيحة من الأولى ${hard.firstPct}%`:'لا بيانات بعد'));
 }
 
-/* ---------- 1) إتقان النواتج حسب الفصل ---------- */
-function renderHeat(classes){
-  const S=expSolo(), t=$('heat'); t.innerHTML='';
-  const head=el('tr'); head.appendChild(el('th','','ناتج التعلم'));
-  classes.forEach(c=>head.appendChild(el('th','',c))); head.appendChild(el('th','','كل الفصول'));
-  const th=el('thead');th.appendChild(head);t.appendChild(th);
-  const tb=el('tbody');
-  OUTCOMES.forEach(o=>{
-    const tr=el('tr'); tr.appendChild(el('td','',`${o.id}: ${o.name}`));
-    const cell=(rows)=>{
-      const v=rows.map(r=>r.mastery&&r.mastery[o.id]).filter(x=>typeof x==='number');
-      const c=el('td','cell '+(v.length?lvl(mean(v)):'na'));
-      if(v.length){c.textContent=Math.round(mean(v))+'%';c.appendChild(el('small','',`${v.length} طالبة`))}else c.textContent='—';
-      return c;
-    };
-    classes.forEach(c=>tr.appendChild(cell(S.filter(r=>r.cls===c))));
-    tr.appendChild(cell(S)); tb.appendChild(tr);
-  });
-  t.appendChild(tb);
-}
-
-/* ---------- 2) نواتج الوحدة كاملة ---------- */
+/* 1) نواتج التعلم */
 function renderOutcomes(){
-  const g=$('ogrid'); g.innerHTML='';
-  const S=expSolo(), P={}; ANALYTICS.forEach(a=>{P[a.qid]=Math.round(a.p*100)});
+  const g=$('ogrid'); g.innerHTML=''; const P={}; D.analytics.forEach(a=>{ if(a.n) P[a.qid]=Math.round(a.firstPct) });
   OUTCOMES.forEach(o=>{
-    const c=el('div','oc');
-    const h=el('h3'); h.appendChild(el('span','code',o.id)); h.appendChild(document.createTextNode(o.name)); c.appendChild(h);
+    const sv=D.outcomes.find(x=>x.code===o.id)||{all:null,byClass:[]};
+    const c=el('div','oc'); const h=el('h3'); h.appendChild(el('span','code',o.id)); h.appendChild(document.createTextNode(o.name)); c.appendChild(h);
     c.appendChild(el('p','',o.content));
     const m=el('p','meta'); m.appendChild(el('b','','مستوى بلوم: ')); m.appendChild(document.createTextNode(o.bloom+'   |   ')); m.appendChild(el('b','','صفحات الكتاب: ')); m.appendChild(document.createTextNode(o.pages)); c.appendChild(m);
-
-    const v=S.map(r=>r.mastery&&r.mastery[o.id]).filter(x=>typeof x==='number');
-    const pct=v.length?Math.round(mean(v)):null;
-    const row=el('div','mrow'); const bar=el('div','bar'); const sp=el('span',pct===null?'':(pct>=80?'':pct>=60?'mid':'lo')); sp.style.width=(pct||0)+'%'; bar.appendChild(sp);
+    const pct=sv.all, row=el('div','mrow'), bar=el('div','bar'), sp=el('span',pct===null?'':(pct>=80?'':pct>=60?'mid':'lo')); sp.style.width=(pct||0)+'%'; bar.appendChild(sp);
     row.appendChild(bar); row.appendChild(el('b','num',pct===null?'—':pct+'%')); c.appendChild(row);
-    c.appendChild(el('small','muted',pct===null?'لا توجد بيانات بعد':`متوسط الإتقان لدى ${v.length} طالبة`));
-
+    const st=el('small','muted',pct===null?'لا توجد بيانات بعد':(pct>=80?'متحقق':pct>=60?'يقترب من التحقق':'لم يتحقق')+' — '+CLASSES.map((k,i)=>k+': '+(sv.byClass[i]==null?'—':sv.byClass[i]+'%')).join(' | ')); c.appendChild(st);
     const qs=QMETA.filter(q=>q.oc===o.id);
     const lab=el('p','meta',''); lab.style.marginTop='10px'; lab.appendChild(el('b','','الأسئلة التي تقيس تحققه')); lab.appendChild(document.createTextNode(` (${qs.length})`)); c.appendChild(lab);
     const chips=el('div','qchips');
-    qs.forEach(q=>{
-      const p=P[q.id];
-      const ch=el('span','qchip '+(p===undefined?'na':p>=80?'hi':p>=50?'mid':'lo'),'س'+q.id+(p===undefined?'':' · '+p+'%'));
-      ch.title=`سؤال ${q.id} (${q.ph}، ${q.pg}): ${q.t}`;
-      chips.appendChild(ch);
-    });
+    qs.forEach(q=>{const p=P[q.id];const ch=el('span','qchip '+(p===undefined?'na':p>=80?'hi':p>=50?'mid':'lo'),'س'+q.id+(p===undefined?'':' · '+p+'%'));ch.title=`سؤال ${q.id} (${q.ph}، ${q.pg}): ${q.t}`;chips.appendChild(ch)});
     c.appendChild(chips); g.appendChild(c);
   });
 }
 
-/* ---------- 3) تحليل الطالبات ---------- */
-function studentRows(){
-  const out=[];
-  expSolo().forEach(r=>out.push({exp:true,name:r.name,cls:r.cls,stations:r.stations===''?'—':`${r.stations} / 25`,achv:typeof r.achv==='number'?r.achv+'%':'—',first:r.first,score:r.score,pct:r.pct+'%',xp:r.xp,hints:r.hints,time:r.time}));
-  ALL.filter(r=>!isExp(r)).forEach(r=>out.push({exp:false,name:r.name,cls:r.cls,stations:'—',achv:'—',first:r.score,score:r.score,pct:r.pct,xp:'—',hints:'—',time:r.time}));
-  return out;
-}
-function filteredStudents(){
-  const g=$('f-group').value, c=$('f-class').value, q=$('f-q').value.trim();
-  return studentRows().filter(r=>(!g||(g==='E')===r.exp)&&(!c||r.cls===c)&&(!q||String(r.name).includes(q)))
-    .sort((a,b)=>String(b.time).localeCompare(String(a.time)));
-}
-function renderStudents(){
-  const body=$('rows'); body.innerHTML='';
-  const L=filteredStudents();
-  if(!L.length){const tr=el('tr');const c=el('td','muted','لا توجد نتائج مطابقة.');c.colSpan=10;tr.appendChild(c);body.appendChild(tr);return}
-  L.forEach(r=>{
-    const tr=el('tr');
-    const n=el('td'); n.appendChild(document.createTextNode(r.name)); n.appendChild(el('span','badge '+(r.exp?'e':'c'),r.exp?'تجريبية':'ضابطة')); tr.appendChild(n);
-    [r.cls,r.stations,r.achv,r.first,typeof r.score==='number'?r1(r.score):r.score,r.pct,r.xp,r.hints,fdate(r.time)].forEach(v=>tr.appendChild(td(v,'num')));
-    body.appendChild(tr);
+/* 2) الإتقان حسب الفصل */
+function renderHeat(){
+  const t=$('heat'); t.innerHTML='';
+  const head=el('tr'); head.appendChild(el('th','','ناتج التعلم')); CLASSES.forEach(c=>head.appendChild(el('th','',c))); head.appendChild(el('th','','كل الفصول'));
+  const th=el('thead');th.appendChild(head);t.appendChild(th); const tb=el('tbody');
+  OUTCOMES.forEach(o=>{
+    const sv=D.outcomes.find(x=>x.code===o.id)||{all:null,byClass:[]}, tr=el('tr'); tr.appendChild(td(`${o.id}: ${o.name}`));
+    [...CLASSES.map((_,i)=>sv.byClass[i]),sv.all].forEach(v=>{const c=el('td','cell '+(v==null?'na':lvl(v)),v==null?'—':v+'%');tr.appendChild(c)});
+    tb.appendChild(tr);
   });
+  t.appendChild(tb);
 }
 
-/* ---------- 4) تحليل الأسئلة ---------- */
+/* 3) تحليل الأسئلة (الأصعب أولًا — مرتبة من Apps Script) */
 function renderQuestions(){
   const body=$('qrows'); body.innerHTML='';
-  if(!ANALYTICS.length){const tr=el('tr');const c=el('td','muted','لا توجد بيانات بعد.');c.colSpan=8;tr.appendChild(c);body.appendChild(tr);return}
-  ANALYTICS.forEach(a=>{
-    const tr=el('tr'); const pct=Math.round(a.p*100);
-    const st=el('td'); st.appendChild(document.createTextNode('س'+a.qid)); st.appendChild(el('small','',a.phase)); tr.appendChild(st);
+  const L=D.analytics.filter(a=>a.n);
+  if(!L.length){const tr=el('tr');const c=el('td','muted','لا توجد بيانات بعد.');c.colSpan=10;tr.appendChild(c);body.appendChild(tr);return}
+  L.forEach(a=>{
+    const tr=el('tr'); const st=el('td'); st.appendChild(document.createTextNode('س'+a.qid)); st.appendChild(el('small','',a.phase)); tr.appendChild(st);
     tr.appendChild(td(a.outcome,'num')); tr.appendChild(td(a.page,'num')); tr.appendChild(td(a.n,'num'));
-    const f=el('td','num',`${a.ok} / ${a.n} (${pct}%)`); const mb=el('span','minibar'); const s=el('span',pct>=80?'':pct>=50?'mid':'lo'); s.style.width=pct+'%'; mb.appendChild(s); f.appendChild(mb); tr.appendChild(f);
-    tr.appendChild(td(a.ackPct+'%','num')); tr.appendChild(td(a.avgSec===''?'—':a.avgSec+' ث','num'));
+    const f=el('td','num',`${a.firstPct}%`); const mb=el('span','minibar'); const s=el('span',a.firstPct>=80?'':a.firstPct>=50?'mid':'lo'); s.style.width=a.firstPct+'%'; mb.appendChild(s); f.appendChild(mb); tr.appendChild(f);
+    tr.appendChild(td(a.finalPct+'%','num'));
+    const d=el('td','num'); d.appendChild(document.createTextNode(a.diff+' ')); d.appendChild(el('span','tag2 '+(a.level==='صعب'?'lo':a.level==='متوسط'?'mid':'hi'),a.level)); tr.appendChild(d);
+    tr.appendChild(td(a.avgAtt,'num')); tr.appendChild(td(a.avgSec+' ث','num'));
     tr.appendChild(td(a.topWrong?`${a.topWrong} (${a.topWrongN})`:'—'));
     body.appendChild(tr);
   });
 }
 
-function render(classes){
-  renderCards(); renderHeat(classes); renderOutcomes(); renderStudents(); renderQuestions();
+/* 4) الطالبات + ملف كل طالبة */
+function filtered(){
+  const c=$('f-class').value, q=$('f-q').value.trim();
+  return D.students.filter(r=>(!c||r.cls===c)&&(!q||String(r.name).includes(q))).sort((a,b)=>String(b.time).localeCompare(String(a.time)));
 }
-['f-group','f-class'].forEach(id=>$(id).addEventListener('change',renderStudents));
-$('f-q').addEventListener('input',renderStudents);
+function fileOf(sid){
+  const box=el('div','dtg');
+  D.answers.filter(a=>a.sid===sid).sort((a,b)=>a.qid-b.qid).forEach(a=>{
+    const d=el('div'); d.appendChild(el('b','','س'+a.qid));
+    d.appendChild(el('span',a.first?'ok':a.fin?'rc':'no',a.res)); d.appendChild(el('span','hint',`${a.ans} · ${a.att} محاولة · ${a.sec} ث · ${a.mas}`)); box.appendChild(d);
+  });
+  return box;
+}
+function renderStudents(){
+  const body=$('rows'); body.innerHTML=''; const L=filtered();
+  if(!L.length){const tr=el('tr');const c=el('td','muted','لا توجد نتائج مطابقة.');c.colSpan=9;tr.appendChild(c);body.appendChild(tr);}
+  L.forEach(r=>{
+    const tr=el('tr','st'); tr.tabIndex=0; tr.setAttribute('role','button'); tr.setAttribute('aria-expanded','false');
+    tr.appendChild(td(r.name)); [r.cls,r.score,r.first,r.second,r.wrong,r.achv+'%',fdur(r.sec),fdate(r.time)].forEach(v=>tr.appendChild(td(v,'num')));
+    let dt=null; const toggle=()=>{
+      if(dt){dt.remove();dt=null;tr.setAttribute('aria-expanded','false');return}
+      dt=el('tr','dt'); const c=el('td'); c.colSpan=9; c.appendChild(fileOf(r.sid)); dt.appendChild(c); tr.after(dt); tr.setAttribute('aria-expanded','true');
+    };
+    tr.addEventListener('click',toggle); tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+    body.appendChild(tr);
+  });
+  const C=D.control||[]; $('ctrl').textContent = C.length ? `المجموعة الضابطة: ${C.length} طالبة، متوسط الدرجة ${r1(mean(C.map(r=>Number(r.score))))} من 25 (ورقة Results).` : '';
+}
+['f-class'].forEach(id=>$(id).addEventListener('change',renderStudents)); $('f-q').addEventListener('input',renderStudents);
 
-/* ---------- CSV ---------- */
 $('csv').addEventListener('click',()=>{
-  const esc=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
-  const head=['الاسم','الفصل','المجموعة','المحطات','التحصيل','أولى صحيحة','الدرجة','النسبة','النقاط','التلميحات','التاريخ'];
-  const lines=[head.map(esc).join(',')].concat(filteredStudents().map(r=>[r.name,r.cls,r.exp?'تجريبية':'ضابطة',r.stations,r.achv,r.first,r.score,r.pct,r.xp,r.hints,r.time].map(esc).join(',')));
-  const blob=new Blob(['﻿'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='نتائج-سوق-الأمان.csv';a.click();
+  const esc=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const head=['الاسم','الفصل','الدرجة من 25','صحيحة من الأولى','صحيحة من الثانية','خاطئة','التحصيل %','المدة (ث)','التاريخ'];
+  const lines=[head.map(esc).join(',')].concat(filtered().map(r=>[r.name,r.cls,r.score,r.first,r.second,r.wrong,r.achv,r.sec,r.time].map(esc).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='نتائج-سوق-الأمان.csv';a.click();
 });
 
-/* استعادة الجلسة داخل نفس التبويب */
-(async()=>{
-  const p=sessionStorage.getItem('tp');
-  if(p){try{ALL=await load(p);PIN=p;openDash()}catch(e){sessionStorage.removeItem('tp')}}
-})();
+(async()=>{ const p=sessionStorage.getItem('tp'); if(p){try{await load(p);PIN=p;openDash()}catch(e){sessionStorage.removeItem('tp')}} })();
 </script>
 </body>
 </html>
