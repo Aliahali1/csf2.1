@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>سوق الأمان — مغامرات التعاملات الرقمية</title>
-<meta name="description" content="لعبة تعليمية في التجارة الإلكترونية والتعاملات الرقمية لطالبات الصف الثالث المتوسط">
+<title>مراجعة إلكترونية — التجارة الإلكترونية والتعاملات عبر الإنترنت</title>
+<meta name="description" content="مراجعة إلكترونية تقليدية لوحدة التجارة الإلكترونية (المجموعة الضابطة)، المهارات الرقمية، الثالث المتوسط">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -114,8 +114,8 @@ fieldset{border:0;margin:18px 0 0;padding:0}
 <section class="screen on" id="s-setup">
   <div class="hero">
     <span class="kicker">المهارات الرقمية · الصف الثالث المتوسط</span>
-    <h1>سوق الأمان</h1>
-    <p>أنتِ محققة في سوق إلكتروني. 25 سؤالًا عن التجارة الإلكترونية والدفع الآمن وكشف الاحتيال.</p>
+    <h1>مراجعة وحدة التجارة الإلكترونية</h1>
+    <p>25 سؤالًا إلكترونيًا لمراجعة الوحدة: التجارة الإلكترونية والدفع الآمن وكشف الاحتيال.</p>
   </div>
   <form class="card" id="setup" novalidate>
     <label for="name">اسمكِ</label>
@@ -129,11 +129,11 @@ fieldset{border:0;margin:18px 0 0;padding:0}
     </fieldset>
     <ul class="rules">
       <li>يظهر السؤال أولًا، وبعد 3 ثوانٍ تظهر الإجابات.</li>
-      <li>لكِ محاولة واحدة في كل سؤال، ولا تظهر الإجابة الصحيحة أثناء اللعب.</li>
+      <li>لكِ محاولة واحدة في كل سؤال، ولا تظهر الإجابة الصحيحة أثناء المراجعة ولا في التقرير.</li>
       <li>في النهاية ترين درجتكِ من 25، وأين أخطأتِ وأين أصبتِ.</li>
     </ul>
     <p class="err" id="setup-err" role="alert"></p>
-    <button class="btn gold" type="submit" id="start">ابدئي التحقيق</button>
+    <button class="btn gold" type="submit" id="start">ابدئي المراجعة</button>
   </form>
 </section>
 
@@ -154,7 +154,7 @@ fieldset{border:0;margin:18px 0 0;padding:0}
 <!-- 3) النتيجة -->
 <section class="screen" id="s-result">
   <div class="score">
-    <h1 id="r-title">انتهى التحقيق</h1>
+    <h1 id="r-title">انتهت المراجعة</h1>
     <div id="r-name" style="color:var(--paper2)"></div>
     <div class="big" id="r-score"></div>
     <div id="r-line" style="color:var(--paper2)"></div>
@@ -200,13 +200,13 @@ const QUESTIONS = [{"id":1,"oc":"O1","pg":"ص99","q":"تقول لمى: «سمع�
 
 /* ===== الإعدادات ===== */
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxe4-j802adDynwcR75-XnkCC7Z4PTpBLwe_JPHepWQU_TYhgiQF8Or4zAto6Xzezws/exec';
-const GROUP = 'Experimental Group (تجريبية)';
+const GROUP = 'Control Group (ضابطة)';
 const DELAY_MS = 3000;          // مدة ظهور السؤال وحده قبل الإجابات
-const MAX_ATTEMPTS = 1;         // محاولة واحدة بلا تغذية راجعة أثناء اللعب
+const MAX_ATTEMPTS = 1;         // محاولة واحدة بلا تغذية راجعة أثناء المراجعة
 const LETTERS = ['أ','ب','ج','د'];
 const PHASES = [
-  ['بوابة المحققة',[1,2,3]],['ملف المتجر',[4,5,6]],['تحقيق السوق',[7,8,9]],['تجربة التسوق',[10,11,12,13,14]],
-  ['مختبر الدفع',[15,16,17,18,19]],['قلعة الأمان',[20,21,22]],['كشف الاحتيال',[23,24,25]]
+  ['القسم 1 من 7',[1,2,3]],['القسم 2 من 7',[4,5,6]],['القسم 3 من 7',[7,8,9]],['القسم 4 من 7',[10,11,12,13,14]],
+  ['القسم 5 من 7',[15,16,17,18,19]],['القسم 6 من 7',[20,21,22]],['القسم 7 من 7',[23,24,25]]
 ];
 const OUT = {O1:'النماذج الأساسية للتجارة الإلكترونية',O2:'التسوق وتقييم تجربة المتجر',O3:'إنشاء حساب وإدارة الشحن',O4:'الدفع بأمان واختيار الوسيلة',O5:'كشف الاحتيال والوقاية منه',O6:'إشارات الثقة عند التسوق'};
 const phaseOf = id => PHASES.find(p=>p[1].includes(id))[0];
@@ -229,7 +229,7 @@ function recPayload(q){
   return {id:q.id,outcome:q.oc,page:q.pg,attempts:r.attempts,first:r.first,final:r.final,timeSec:r.timeSec};
 }
 
-/* ===== بداية اللعبة ===== */
+/* ===== بداية المراجعة ===== */
 const bar=$('bar');
 function buildBar(){bar.innerHTML='';QUESTIONS.forEach(()=>bar.appendChild(document.createElement('i')))}
 function paintBar(){
@@ -318,7 +318,7 @@ function showResult(){
   const score=first;
   $('r-name').textContent=`${S.name} · ${S.cls}`;
   $('r-score').innerHTML=''; $('r-score').append(String(score).replace('.5','.5'),Object.assign(document.createElement('small'),{textContent:' / 25'}));
-  $('r-title').textContent = score>=22?'محققة ماسية':score>=18?'محققة ذهبية':score>=13?'محققة فضية':'محققة متدرّبة';
+  $('r-title').textContent = 'نتيجة المراجعة';
   $('r-line').textContent='لكل إجابة صحيحة درجة واحدة.';
   $('t-first').textContent=first; $('t-second').textContent=second; $('t-wrong').textContent=wrong;
 
@@ -332,10 +332,8 @@ function showResult(){
     sm.append(n,t,g);
     const body=document.createElement('div'); body.className='body';
     const p1=document.createElement('p'); p1.append(Object.assign(document.createElement('b'),{textContent:'اختياركِ: '}),r.attempts.map(a=>a.text).join(' ← '));
-    const p2=document.createElement('p'); p2.append(Object.assign(document.createElement('b'),{textContent:'الإجابة الصحيحة: '}),q.o[q.c]);
-    const p3=document.createElement('p'); p3.textContent=q.e;
     const p4=document.createElement('p'); p4.append(Object.assign(document.createElement('b'),{textContent:'المرجع: '}),`${q.pg} — ${OUT[q.oc]}`);
-    body.append(p1,p2,p3,p4); d.append(sm,body); li.appendChild(d); ul.appendChild(li);
+    body.append(p1,p4); d.append(sm,body); li.appendChild(d); ul.appendChild(li);
   });
 
   const out=$('r-out'); out.innerHTML=''; const m=mastery();
