@@ -3,10 +3,10 @@
  * الصقي هذا الملف كاملًا في Extensions ← Apps Script، ثم Deploy ← New deployment ← Web app
  * Execute as: Me — Who has access: Anyone
  * شغّلي الدالة setupSheets مرة واحدة لإنشاء الأوراق تلقائيًا.
- * الرقم السري للوحة المعلمة لا يُكتب في هذا الملف: Project Settings ← Script properties ← TEACHER_PIN
- * (8 خانات على الأقل، والأفضل 12 أرقامًا وحروفًا). الإصدار 2 (حوكمة 22 ديسمبر 2026).
+ * الإصدار 3 (حوكمة 22 ديسمبر 2026): هذا الخادم للكتابة فقط. لا يعيد أي بيانات طالبات لأي طلب.
+ * لوحة المعلمة تقرأ ملف Excel تنزّله المعلمة من الجدول (ملف ← تنزيل ← Microsoft Excel) وترفعه في اللوحة.
  */
-var API_VERSION = 2;
+var API_VERSION = 3;
 var GROUP_NAME = 'Control Group (ضابطة)';
 var CLASSES = ['ثالث 3', 'ثالث 5', 'ثالث 6'];
 var MASTERY_AT = 80;               // حد إتقان الناتج %
@@ -85,9 +85,6 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     var d = JSON.parse(e.postData.contents);
-    if (d.action === 'login') return json_(login_(String(d.pin || '')));
-    if (d.action === 'logout') { CacheService.getScriptCache().remove('t_' + d.token); return json_({ result: 'ok' }); }
-    if (d.action === 'results') return json_(authed_(d.token) ? results_() : { result: 'denied' });
     // كتابة إجابات الطالبات: تُقبل فقط بفصل من فصول الضابطة ورمز جلسة صالح واسم أول
     if ((d.action === 'answer' || d.action === 'finish') && validClass_(d.studentClass) && validSid_(d.sessionId) && firstName_(d.studentName).length >= 2) {
       d.studentName = firstName_(d.studentName); d.groupType = GROUP_NAME;
@@ -201,31 +198,7 @@ function refreshNow() { refreshAnalytics_(); }
 
 /* ---------- لوحة المعلمة ---------- */
 function doGet(e) {
-  // لا تُقرأ البيانات عبر GET (حتى لا يمر الرقم في عنوان URL). القراءة عبر POST برمز جلسة.
+  // لا يعيد هذا الخادم أي بيانات؛ القراءة من ملف Excel في لوحة المعلمة.
   return json_({ result: 'ok', service: 'souq-alaman', v: API_VERSION });
 }
 
-function login_(pin) {
-  var c = CacheService.getScriptCache(), fails = +(c.get('fails') || 0);
-  if (fails >= 5) return { result: 'locked' };
-  var real = PropertiesService.getScriptProperties().getProperty('TEACHER_PIN');
-  if (!real || real.length < 8) return { result: 'nopin' };
-  if (pin !== real) { c.put('fails', String(fails + 1), 900); return { result: 'denied' }; }
-  c.remove('fails');
-  var t = Utilities.getUuid(); c.put('t_' + t, '1', 3600); return { result: 'ok', token: t };
-}
-function authed_(t) { return !!t && CacheService.getScriptCache().get('t_' + t) === '1'; }
-
-function results_() {
-  var c = compute_();
-  var students = readAll_('Students').map(function (r) {
-    return { time: iso_(r[0]), sid: r[1], name: r[2], cls: r[3], group: r[4], score: r[5], first: r[6], second: r[7], wrong: r[8], pct: r[9], achv: r[10], sec: r[11],
-      mastery: { O1: r[12], O2: r[13], O3: r[14], O4: r[15], O5: r[16], O6: r[17] } };
-  });
-  var answers = readAll_('Student_File').map(function (r) {
-    return { sid: r[SF.sid], name: r[SF.name], cls: r[SF.cls], qid: r[SF.qid], outcome: r[SF.out], res: r[SF.res], sec: r[SF.time], att: r[SF.att],
-      ans: r[SF.ans], mas: r[SF.mas], first: r[SF.first], fin: r[SF.fin] };
-  });
-  var control = readAll_('Results').map(function (r) { return { time: iso_(r[0]), group: r[1], name: r[2], cls: r[3], score: r[4], total: r[5], pct: r[6] }; });
-  return { result: 'ok', students: students, answers: answers, analytics: c.analytics, outcomes: c.outcomes, control: control };
-}

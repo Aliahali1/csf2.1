@@ -110,12 +110,17 @@ tr.dt td{background:var(--ink-2);padding:12px 16px}
 
 <section class="gate" id="gate">
   <h1>لوحة المعلمة</h1>
-  <p style="color:#4a5c63;margin:6px 0 0">أدخلي الرقم السري لعرض النتائج</p>
+  <p style="color:#4a5c63;margin:6px 0 0">ارفعي ملف Excel المنزَّل من جدول المجموعة الضابطة لعرض النتائج</p>
   <form id="gate-form">
-    <label for="pin" style="position:absolute;left:-9999px">الرقم السري</label>
-    <input id="pin" type="password" autocomplete="current-password" maxlength="64" placeholder="الرقم السري (8 خانات على الأقل)">
+    <ol style="text-align:right;color:#4a5c63;font-size:14px;line-height:1.8;margin:12px 0">
+      <li>افتحي جدول Google الخاص بالضابطة (csf2.1).</li>
+      <li>ملف ← تنزيل ← Microsoft Excel (.xlsx).</li>
+      <li>اختاري الملف هنا. يُقرأ داخل هذا المتصفح فقط ولا يُرسل إلى أي جهة ولا يُحفظ.</li>
+    </ol>
+    <label for="xfile" style="position:absolute;left:-9999px">ملف Excel</label>
+    <input id="xfile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
     <p class="err" id="gate-err" role="alert"></p>
-    <button class="btn" id="gate-btn" type="submit" style="width:100%">دخول</button>
+    <button class="btn" id="gate-btn" type="submit" style="width:100%">عرض النتائج</button>
   </form>
 </section>
 
@@ -123,9 +128,9 @@ tr.dt td{background:var(--ink-2);padding:12px 16px}
   <div class="top">
     <div><h1>لوحة المعلمة</h1><div class="muted">سوق الأمان — المهارات الرقمية، الصف الثالث المتوسط</div></div>
     <div class="acts">
-      <button class="btn alt" id="refresh">تحديث</button>
+      <button class="btn alt" id="refresh">رفع ملف أحدث</button>
       <button class="btn ghost" id="csv">تصدير الطالبات CSV</button>
-      <button class="btn ghost" id="logout">خروج</button>
+      <button class="btn ghost" id="logout">إغلاق الملف ومسح البيانات</button>
     </div>
   </div>
   <div class="status muted" id="status"></div>
@@ -172,11 +177,11 @@ tr.dt td{background:var(--ink-2);padding:12px 16px}
   </section>
 </main>
 
+<script src="vendor/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"></script>
 <script>
-const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx4JxDcDZMzES9fWNHPvTRtSctXS2hu4iUZuTrRzvVSq12ggKM8tdhRouekyuugO5Id/exec';
 const $ = id => document.getElementById(id);
 const CLASSES = ['ثالث 3','ثالث 5','ثالث 6'];
-let D = {students:[],answers:[],analytics:[],outcomes:[],control:[]}, TOKEN = '';
+let D = {students:[],answers:[],analytics:[],outcomes:[],control:[]};
 
 const OUTCOMES = [
  {id:'O1',name:'التعرف على النماذج الأساسية للتجارة الإلكترونية',content:'تمييز نماذج التبادل التجاري الثلاثة: شركة لشركة (B2B)، شركة لمستهلك (B2C)، ومستهلك لمستهلك (C2C)، وتطبيقاتها الواقعية مثل FBA وأمازون وإيباي.',bloom:'الفهم والتطبيق',pages:'100 - 101'},
@@ -188,52 +193,77 @@ const OUTCOMES = [
 ];
 const QMETA = [{"id":1,"oc":"O1","pg":"ص99","ph":"بوابة المحققة","t":"تقول لمى: «سمعت أن التجارة الإلكترونية تعني بيع المنتجات المادية فقط». ما التصحيح الصحيح؟"},{"id":2,"oc":"O2","pg":"ص100","ph":"بوابة المحققة","t":"ريم تريد شراء حقيبة من متجر إلكتروني، لكنها قلقة. أيّ مما يلي يُعدّ من عيوب التجارة الإلكت…"},{"id":3,"oc":"O1","pg":"ص101","ph":"بوابة المحققة","t":"متجر صغير يخزّن منتجاته الأكثر طلبًا في مخازن أمازون، وأمازون تغلّفها وتشحنها للمشترين وتق…"},{"id":4,"oc":"O1","pg":"ص101","ph":"ملف المتجر","t":"سارة باعت دراجتها المستعملة لمستهلكة أخرى عبر موقع للمزادات على الإنترنت مثل إيباي (eBay).…"},{"id":5,"oc":"O1","pg":"ص101","ph":"ملف المتجر","t":"مصنع ملابس يبيع منتجاته مباشرة للمستهلكين عبر موقعه الإلكتروني. أي نموذج يمثله؟"},{"id":6,"oc":"O1","pg":"ص100–101","ph":"ملف المتجر","t":"شركة تتبادل مع شركة أخرى أدلة المنتجات والمنتجات نفسها عبر منصة إلكترونية لإتمام الصفقات. …"},{"id":7,"oc":"O1","pg":"ص102","ph":"تحقيق السوق","t":"منصة متخصصة تستخدمها شركة جنرال إلكتريك (GE) لعرض البضائع والخدمات الموجهة لفئة محددة من ا…"},{"id":8,"oc":"O2","pg":"ص102","ph":"تحقيق السوق","t":"أيّ مما يلي مثال على السلع الافتراضية (Virtual goods) كما ورد في الكتاب؟"},{"id":9,"oc":"O2","pg":"ص100","ph":"تحقيق السوق","t":"متجر إلكتروني يرغب في التوسع خارج مدينته. أيّ ميزة للتجارة الإلكترونية تخدمه أكثر وفق الكت…"},{"id":10,"oc":"O2","pg":"ص106","ph":"تجربة التسوق","t":"في متجر My giftshop اخترتِ الدبابيس. ما الترتيب الصحيح للخطوات حتى يظهر المنتج في سلة المش…"},{"id":11,"oc":"O2","pg":"ص107","ph":"تجربة التسوق","t":"في صفحة المتجر ظهر سعر الدبابيس هكذا: 4,99 مشطوبًا ثم 3,99. ماذا يعني ذلك؟"},{"id":12,"oc":"O3","pg":"ص120","ph":"تجربة التسوق","t":"تريد نورة إضافة عنوانها في المتجر لإرسال المنتج إليه. ما الخطوات الصحيحة؟"},{"id":13,"oc":"O3","pg":"ص122–123","ph":"تجربة التسوق","t":"وصلتِ إلى صفحة إتمام الطلب وتريدين الدفع عند استلام المنتج. ما الإجراء الصحيح؟"},{"id":14,"oc":"O3","pg":"ص123","ph":"تجربة التسوق","t":"أنهت هدى طلبها من المتجر على جهاز مشترك في مركز مصادر التعلم. ما التصرف الأكثر أمانًا بعد …"},{"id":15,"oc":"O4","pg":"ص112","ph":"مختبر الدفع","t":"شركة ترسل أوامر الشراء والفواتير وتأكيدات الدفع إلكترونيًا إلى شركة أخرى بدلًا من الأوراق.…"},{"id":16,"oc":"O4","pg":"ص113","ph":"مختبر الدفع","t":"منظومة دفع وطنية في المملكة العربية السعودية تدعم عمليات الدفع عبر نقاط البيع والمتاجر الإ…"},{"id":17,"oc":"O4","pg":"ص113","ph":"مختبر الدفع","t":"لمست ليان هاتفها بجهاز الدفع في المتجر فتمت العملية دون إدخال البطاقة. ما التقنية المستخدم…"},{"id":18,"oc":"O4","pg":"ص115","ph":"مختبر الدفع","t":"تريد أم خالد طريقة دفع تُدخل فيها بيانات بطاقتها مرة واحدة فقط وتحافظ على سرية معلوماتها، …"},{"id":19,"oc":"O4","pg":"ص114–115","ph":"مختبر الدفع","t":"أي عبارة صحيحة عن أبل باي (Apple Pay)؟"},{"id":20,"oc":"O6","pg":"ص116","ph":"قلعة الأمان","t":"قبل إدخال بيانات بطاقتها، لاحظت ريما رابطين لنفس المتجر: http://shop.com و https://shop.co…"},{"id":21,"oc":"O6","pg":"ص118","ph":"قلعة الأمان","t":"ظهر في صفحة الدفع شعار «Verified by Visa». ماذا يعني هذا الشعار؟"},{"id":22,"oc":"O6","pg":"ص118","ph":"قلعة الأمان","t":"عُرض ختم «نورتون سيل» (Norton Seal) على متجر. متى يمكن عرض هذا الختم؟"},{"id":23,"oc":"O5","pg":"ص119","ph":"كشف الاحتيال","t":"وصل لجود إعلان لمتجر عنوانه: www.brand-sale.bargain يبيع ساعات أصلية بخصم 90%. ما إشارات ا…"},{"id":24,"oc":"O5","pg":"ص119","ph":"كشف الاحتيال","t":"متجر إلكتروني لا يعرض للتواصل إلا نموذج اتصال وبريدًا على ياهو أو جي ميل وليس بريدًا خاصًا…"},{"id":25,"oc":"O5","pg":"ص116، 119","ph":"كشف الاحتيال","t":"وصلت رسالة بريد تقول: «أرسلي رقم بطاقتك وكلمة المرور لتأكيد طلبك من متجرنا». ما التصرف الص…"}];
 
-/* الإصدار 2: الرقم السري يُرسل مرة واحدة في جسم طلب POST ويُستبدل برمز جلسة مدته ساعة؛
-   لا يُحفظ الرقم في المتصفح ولا يمر في عنوان URL. */
-async function api(body){
-  const res = await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-  return res.json();
+/* الإصدار 3: لا تتصل اللوحة بأي خادم. تقرأ المعلمة ملف Excel المنزَّل من جدول الضابطة،
+   ويُقرأ داخل المتصفح بمكتبة SheetJS المحلية (بصمة تحقق)، ويبقى في الذاكرة فقط حتى إغلاق الصفحة. */
+const MAX_MB = 10;
+const NEED = {
+  Students: ['التوقيت','رمز الجلسة','اسم الطالبة','الفصل','المجموعة','الدرجة من 25','صحيحة من الأولى','صحيحة من الثانية','خاطئة','النسبة %','التحصيل %','المدة (ث)','O1','O2','O3','O4','O5','O6'],
+  Student_File: ['التوقيت','رمز الجلسة','اسم الطالبة','الفصل','المجموعة','رقم السؤال','المحطة','الناتج','الصفحة','الخيار النهائي','الصحة','الزمن (ث)','عدد المحاولات','الإجابات','الإتقان','أولى صحيحة','نهائية صحيحة','الخيارات الخاطئة']
+};
+function rowsOf(ws, head){
+  const A = XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  if(!A.length) return {missing:head};
+  const h = A[0].map(x=>String(x).trim()), idx = {}, missing = [];
+  head.forEach(k=>{ const i=h.indexOf(k); if(i<0) missing.push(k); else idx[k]=i; });
+  if(missing.length) return {missing};
+  return {rows: A.slice(1).filter(r=>r.some(v=>v!=='')).map(r=>{const o={};head.forEach(k=>o[k]=r[idx[k]]);return o})};
 }
-async function serverVersion(){
-  let res; try{ res = await fetch(SCRIPT_URL); }catch(e){ return 0; }          // لا اتصال
-  const txt = await res.text();
-  try{ const j = JSON.parse(txt); return j.v || 1; }catch(e){ return -1; }     // الرابط يعيد صفحة HTML لا بيانات
+const N = v => { const x=Number(v); return isNaN(x)?0:x; };
+const iso = v => v instanceof Date ? v.toISOString() : (typeof v==='number' ? new Date(Math.round((v-25569)*864e5)).toISOString() : String(v||''));
+async function readFile(f){
+  if(!f) throw new Error('اختاري ملفًا أولًا.');
+  if(!/\.xlsx$/i.test(f.name)) throw new Error('يُقبل ملف ‎.xlsx فقط (لا ‎.xlsm ولا ‎.xls ولا ‎.csv).');
+  if(f.size === 0 || f.size > MAX_MB*1024*1024) throw new Error(`حجم الملف غير مقبول (الحد ${MAX_MB} ميغابايت).`);
+  const buf = new Uint8Array(await f.arrayBuffer());
+  if(!(buf[0]===0x50 && buf[1]===0x4B && buf[2]===3 && buf[3]===4)) throw new Error('الملف ليس ملف Excel صالحًا (التوقيع غير صحيح).');
+  let wb;
+  try{ wb = XLSX.read(buf,{type:'array',cellDates:true,cellFormula:false,cellHTML:false,bookVBA:true,bookFiles:true}); }
+  catch(e){ throw new Error('تعذرت قراءة الملف؛ قد يكون معطوبًا.'); }
+  const keys = (wb.keys||[]).map(String);
+  if(wb.vbaraw || keys.some(k=>/vbaProject\.bin$/i.test(k))) throw new Error('الملف يحتوي ماكرو؛ رُفض.');
+  if(keys.some(k=>/externalLinks\//i.test(k))) throw new Error('الملف يحتوي روابط خارجية؛ رُفض.');
+  const out = {};
+  for(const name of Object.keys(NEED)){
+    if(!wb.Sheets[name]) throw new Error(`لا توجد ورقة «${name}». هل هذا ملف جدول الضابطة csf2.1؟`);
+    const r = rowsOf(wb.Sheets[name], NEED[name]);
+    if(r.missing) throw new Error(`أعمدة ناقصة في ورقة «${name}»: ${r.missing.join('، ')}`);
+    out[name] = r.rows;
+  }
+  const foreign = out.Students.concat(out.Student_File).filter(r=>!CLASSES.includes(String(r['الفصل']))).length;
+  if(foreign) throw new Error(`في الملف ${foreign} صفًا من فصول خارج الضابطة؛ تأكدي أنه ملف csf2.1 لا csf2.`);
+  return build(out);
 }
-async function load(){
-  const j = await api({action:'results', token:TOKEN});
-  if(j.result === 'denied') throw new Error('expired');
-  if(j.result !== 'ok' || !j.students) throw new Error('server');
-  D = j;
+function build(o){
+  const students = o.Students.map(r=>({time:iso(r['التوقيت']),sid:String(r['رمز الجلسة']),name:String(r['اسم الطالبة']),cls:String(r['الفصل']),group:r['المجموعة'],
+    score:N(r['الدرجة من 25']),first:N(r['صحيحة من الأولى']),second:N(r['صحيحة من الثانية']),wrong:N(r['خاطئة']),pct:N(r['النسبة %']),achv:N(r['التحصيل %']),sec:N(r['المدة (ث)']),
+    mastery:{O1:r.O1,O2:r.O2,O3:r.O3,O4:r.O4,O5:r.O5,O6:r.O6}}));
+  const answers = o.Student_File.map(r=>({sid:String(r['رمز الجلسة']),name:String(r['اسم الطالبة']),cls:String(r['الفصل']),qid:N(r['رقم السؤال']),outcome:String(r['الناتج']),
+    res:String(r['الصحة']),sec:N(r['الزمن (ث)']),att:N(r['عدد المحاولات']),ans:String(r['الإجابات']),mas:String(r['الإتقان']),first:N(r['أولى صحيحة']),fin:N(r['نهائية صحيحة']),wrong:String(r['الخيارات الخاطئة']||'')}));
+  // التحليلات تُحسب هنا من ورقة Student_File (نفس منطق Apps Script)
+  const byQ={}, byO={}; answers.forEach(a=>{(byQ[a.qid]=byQ[a.qid]||[]).push(a);(byO[a.outcome]=byO[a.outcome]||[]).push(a)});
+  const analytics = QMETA.map(m=>{
+    const R=byQ[m.id]||[], n=R.length, cnt={}; let top='',topN=0;
+    R.forEach(a=>a.wrong.split(' || ').forEach(t=>{if(t)cnt[t]=(cnt[t]||0)+1}));
+    Object.keys(cnt).forEach(t=>{if(cnt[t]>topN){top=t;topN=cnt[t]}});
+    const f=n?R.filter(a=>a.first==1).length/n*100:0, fn=n?R.filter(a=>a.fin==1).length/n*100:0, diff=n?100-f:'';
+    return {qid:m.id,phase:m.ph,outcome:m.oc,page:m.pg,text:m.t,n,firstPct:r1(f),finalPct:r1(fn),diff:diff===''?'':r1(diff),
+      level:!n?'':diff>=50?'صعب':diff>=25?'متوسط':'سهل',avgAtt:n?r1(mean(R.map(a=>a.att))):'',avgSec:n?r1(mean(R.map(a=>a.sec))):'',topWrong:top,topWrongN:topN};
+  }).sort((a,b)=>(b.n?b.diff:-1)-(a.n?a.diff:-1)||a.qid-b.qid);
+  const pct = L => L.length ? Math.round(L.filter(a=>a.first==1).length/L.length*100) : null;
+  const outcomes = OUTCOMES.map(x=>{const R=byO[x.id]||[];return {code:x.id,byClass:CLASSES.map(c=>pct(R.filter(a=>a.cls===c))),all:pct(R)}});
+  return {students,answers,analytics,outcomes,control:[]};
 }
 $('gate-form').addEventListener('submit', async e=>{
-  e.preventDefault();
-  const pin = $('pin').value.trim();
-  if(!pin){ $('gate-err').textContent='اكتبي الرقم السري.'; return; }
-  $('gate-btn').disabled = true; $('gate-err').textContent='';
-  try{
-    const v = await serverVersion();
-    if(v < 2) throw new Error(v===0 ? 'net' : v===-1 ? 'html' : 'old');
-    const r = await api({action:'login', pin});
-    if(r.result !== 'ok') throw new Error(r.result || 'server');
-    TOKEN = r.token; sessionStorage.setItem('tt', TOKEN);
-    await load(); openDash();
-  }catch(err){
-    const m = err.message;
-    $('gate-err').textContent = m==='denied' ? 'الرقم السري غير صحيح.' :
-      m==='locked' ? 'محاولات خاطئة كثيرة. حاولي بعد 15 دقيقة.' :
-      m==='nopin' ? 'لم يُضبط الرقم السري في Apps Script (Script properties ← TEACHER_PIN، 8 خانات على الأقل).' :
-      m==='old' ? 'نسخة Apps Script المنشورة قديمة. انسخي apps-script.gs الجديد وانشري نسخة جديدة (Manage deployments ← New version).' :
-      m==='net' ? 'تعذر الاتصال بخادم Apps Script (الشبكة أو الرابط). جرّبي فتح رابط /exec في المتصفح.' :
-      m==='html' ? 'رابط Apps Script يعيد صفحة لا بيانات: تأكدي أن Execute as = Me وWho has access = Anyone (وليس Anyone with Google account)، وأن الشفرة الجديدة محفوظة ومنشورة.' :
-      'الرد غير متوقع. انشري نسخة جديدة من Apps Script ثم شغّلي setupSheets.';
-  }finally{ $('gate-btn').disabled=false; $('pin').value=''; }
+  e.preventDefault(); const inp=$('xfile'); $('gate-btn').disabled=true; $('gate-err').textContent='';
+  try{ D = await readFile(inp.files[0]); openDash(); }
+  catch(err){ $('gate-err').textContent = err.message || 'تعذرت قراءة الملف.'; }
+  finally{ $('gate-btn').disabled=false; inp.value=''; }
 });
-$('logout').addEventListener('click',()=>{api({action:'logout',token:TOKEN}).catch(()=>{});sessionStorage.removeItem('tt');TOKEN='';$('dash').classList.add('hidden');$('gate').classList.remove('hidden')});
-$('refresh').addEventListener('click',async()=>{
-  $('refresh').disabled=true;
-  try{await load();openDash()}catch(e){$('status').textContent='انتهت الجلسة أو تعذر التحديث. سجّلي الدخول مرة أخرى.'}
-  $('refresh').disabled=false;
-});
+function closeFile(){ D={students:[],answers:[],analytics:[],outcomes:[],control:[]}; ['rows','qrows','ogrid','heat','cards'].forEach(id=>$(id).innerHTML=''); $('dash').classList.add('hidden'); $('gate').classList.remove('hidden'); }
+$('logout').addEventListener('click',closeFile);
+$('refresh').addEventListener('click',closeFile);
+window.addEventListener('pagehide',()=>{D=null});
+sessionStorage.removeItem('tp'); sessionStorage.removeItem('tt');   // تنظيف بقايا الإصدارات السابقة
 
 const mean = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : 0;
 const r1 = x => Math.round(x*10)/10;
@@ -250,7 +280,7 @@ function openDash(){
   sel.appendChild(Object.assign(el('option'),{value:'',textContent:'كل الفصول'}));
   cls.forEach(c=>sel.appendChild(Object.assign(el('option'),{value:c,textContent:c})));
   sel.value=cur;
-  $('status').textContent = `آخر تحديث: ${new Date().toLocaleTimeString('ar-SA')} — ${D.students.length} طالبة أنهين اللعبة`;
+  $('status').textContent = `من الملف المرفوع: ${D.students.length} طالبة أنهين المراجعة. البيانات في ذاكرة الصفحة فقط.`;
   renderCards(); renderOutcomes(); renderHeat(); renderQuestions(); renderStudents();
 }
 
@@ -351,8 +381,7 @@ $('csv').addEventListener('click',()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='نتائج-سوق-الأمان.csv';a.click();
 });
 
-sessionStorage.removeItem('tp');   // تنظيف أي رقم محفوظ من الإصدار السابق
-(async()=>{ const t=sessionStorage.getItem('tt'); if(t){try{TOKEN=t;await load();openDash()}catch(e){sessionStorage.removeItem('tt');TOKEN=''}} })();
+
 </script>
 </body>
 </html>
