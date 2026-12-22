@@ -118,8 +118,8 @@ fieldset{border:0;margin:18px 0 0;padding:0}
     <p>25 سؤالًا إلكترونيًا لمراجعة الوحدة: التجارة الإلكترونية والدفع الآمن وكشف الاحتيال.</p>
   </div>
   <form class="card" id="setup" novalidate>
-    <label for="name">اسمكِ</label>
-    <input id="name" type="text" autocomplete="off" maxlength="60" placeholder="اكتبي اسمكِ">
+    <label for="name">اسمكِ الأول فقط</label>
+    <input id="name" type="text" autocomplete="off" maxlength="20" placeholder="الاسم الأول فقط، بلا اسم العائلة">
     <fieldset><legend>فصلكِ</legend>
       <div class="chips">
         <label class="chip"><input type="radio" name="cls" value="ثالث 3"><span>ثالث 3</span></label>
@@ -132,6 +132,9 @@ fieldset{border:0;margin:18px 0 0;padding:0}
       <li>لكِ محاولة واحدة في كل سؤال، ولا تظهر الإجابة الصحيحة أثناء المراجعة ولا في التقرير.</li>
       <li>في النهاية ترين درجتكِ من 25، وأين أخطأتِ وأين أصبتِ.</li>
     </ul>
+    <details class="note" style="margin-top:10px"><summary>ما الذي يُحفظ من بياناتكِ؟</summary>
+      <p>يُحفظ اسمكِ الأول وفصلكِ وإجاباتكِ وزمن كل إجابة ودرجتكِ، في جدول خاص بالمعلمة عالية اليامي، لاستخدامها في تقويم التعلم وفي بحث تربوي تجريه المعلمة. لا يطّلع عليها غير المعلمة، وتُنشر النتائج مجمّعة دون أسماء، وتُحذف بعد انتهاء المدة التي تعتمدها المدرسة. يمكن لولي أمركِ طلب الاطلاع على بياناتكِ أو تصحيحها أو حذفها أو الانسحاب من البحث عن طريق المدرسة.</p>
+    </details>
     <p class="err" id="setup-err" role="alert"></p>
     <button class="btn gold" type="submit" id="start">ابدئي المراجعة</button>
   </form>
@@ -241,10 +244,10 @@ function paintBar(){
 
 $('setup').addEventListener('submit',e=>{
   e.preventDefault();
-  const name=$('name').value.replace(/\s+/g,' ').trim();
+  const name=$('name').value.replace(/\s+/g,' ').trim().split(' ')[0].slice(0,20);   // الاسم الأول فقط (تقليل البيانات)
   const cls=(document.querySelector('input[name=cls]:checked')||{}).value;
   const err=$('setup-err');
-  if(name.length<2){err.textContent='اكتبي اسمكِ أولًا.';$('name').focus();return}
+  if(name.length<2){err.textContent='اكتبي اسمكِ الأول.';$('name').focus();return}
   if(!cls){err.textContent='اختاري فصلكِ: ثالث 3 أو ثالث 5 أو ثالث 6.';return}
   err.textContent='';
   Object.assign(S,{name,cls,sid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),i:0,streak:0,rec:{},t0:Date.now()});

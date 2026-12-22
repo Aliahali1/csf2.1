@@ -3,8 +3,11 @@
  * الصقي هذا الملف كاملًا في Extensions ← Apps Script، ثم Deploy ← New deployment ← Web app
  * Execute as: Me — Who has access: Anyone
  * شغّلي الدالة setupSheets مرة واحدة لإنشاء الأوراق تلقائيًا.
+ * الرقم السري للوحة المعلمة لا يُكتب في هذا الملف: Project Settings ← Script properties ← TEACHER_PIN
+ * (8 خانات على الأقل، والأفضل 12 أرقامًا وحروفًا). الإصدار 2 (حوكمة 22 ديسمبر 2026).
  */
-var TEACHER_PIN = '2323';          // غيّريه إن رغبتِ. تتحقق منه الدالة doGet قبل إرسال أي بيانات.
+var API_VERSION = 2;
+var GROUP_NAME = 'Control Group (ضابطة)';
 var CLASSES = ['ثالث 3', 'ثالث 5', 'ثالث 6'];
 var MASTERY_AT = 80;               // حد إتقان الناتج %
 
@@ -37,6 +40,9 @@ function clean_(v, n) {
   var s = String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n || 120);
   return /^[=+\-@]/.test(s) ? "'" + s : s;       // حماية من حقن المعادلات
 }
+function firstName_(v) { return clean_(String(v == null ? '' : v).replace(/\s+/g, ' ').trim().split(' ')[0], 20); }   // الاسم الأول فقط
+function validClass_(v) { return CLASSES.indexOf(String(v)) >= 0; }
+function validSid_(v) { return /^[a-z0-9]{6,40}$/i.test(String(v || '')); }
 function num_(v, lo, hi) { v = Number(v); return isNaN(v) ? lo : Math.max(lo, Math.min(hi, v)); }
 function round1_(x) { return Math.round(x * 10) / 10; }
 
@@ -79,22 +85,24 @@ function doPost(e) {
   try {
     lock.waitLock(20000);
     var d = JSON.parse(e.postData.contents);
-    if (d.action === 'answer') saveAnswer_(d);
-    else if (d.action === 'finish') saveFinish_(d);
-    else saveControl_(d);                      // تطبيق المجموعة الضابطة (بدون action)
-    return json_({ result: 'success' });
+    if (d.action === 'login') return json_(login_(String(d.pin || '')));
+    if (d.action === 'logout') { CacheService.getScriptCache().remove('t_' + d.token); return json_({ result: 'ok' }); }
+    if (d.action === 'results') return json_(authed_(d.token) ? results_() : { result: 'denied' });
+    // كتابة إجابات الطالبات: تُقبل فقط بفصل من فصول الضابطة ورمز جلسة صالح واسم أول
+    if ((d.action === 'answer' || d.action === 'finish') && validClass_(d.studentClass) && validSid_(d.sessionId) && firstName_(d.studentName).length >= 2) {
+      d.studentName = firstName_(d.studentName); d.groupType = GROUP_NAME;
+      if (d.action === 'answer') saveAnswer_(d); else saveFinish_(d);
+      return json_({ result: 'success' });
+    }
+    return json_({ result: 'rejected' });
   } catch (err) {
-    return json_({ result: 'error', error: String(err) });
+    return json_({ result: 'error' });                 // لا تُعاد تفاصيل الخطأ للعميل
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
 }
 
-function saveControl_(d) {
-  var score = num_(d.score, 0, 25), total = num_(d.totalQuestions, 1, 100) || 25;
-  getSheet_('Results').appendRow([new Date(), clean_(d.groupType, 40) || 'Control Group (ضابطة)', clean_(d.studentName, 60),
-    clean_(d.studentClass, 20), score, total, ((score / total) * 100).toFixed(2) + '%']);
-}
+/* مسار الكتابة القديم بلا action (ورقة Results) أُلغي في الإصدار 2؛ تبقى الورقة للقراءة فقط. */
 
 /** صف واحد لكل (طالبة، سؤال): يُحدَّث إن وصل مرة ثانية، فلا يتكرر. */
 function saveAnswer_(d) {
@@ -193,9 +201,22 @@ function refreshNow() { refreshAnalytics_(); }
 
 /* ---------- لوحة المعلمة ---------- */
 function doGet(e) {
-  var p = (e && e.parameter) || {};
-  if (p.action !== 'results') return json_({ result: 'ok', service: 'souq-alaman' });
-  if (String(p.pin || '') !== TEACHER_PIN) return json_({ result: 'denied' });
+  // لا تُقرأ البيانات عبر GET (حتى لا يمر الرقم في عنوان URL). القراءة عبر POST برمز جلسة.
+  return json_({ result: 'ok', service: 'souq-alaman', v: API_VERSION });
+}
+
+function login_(pin) {
+  var c = CacheService.getScriptCache(), fails = +(c.get('fails') || 0);
+  if (fails >= 5) return { result: 'locked' };
+  var real = PropertiesService.getScriptProperties().getProperty('TEACHER_PIN');
+  if (!real || real.length < 8) return { result: 'nopin' };
+  if (pin !== real) { c.put('fails', String(fails + 1), 900); return { result: 'denied' }; }
+  c.remove('fails');
+  var t = Utilities.getUuid(); c.put('t_' + t, '1', 3600); return { result: 'ok', token: t };
+}
+function authed_(t) { return !!t && CacheService.getScriptCache().get('t_' + t) === '1'; }
+
+function results_() {
   var c = compute_();
   var students = readAll_('Students').map(function (r) {
     return { time: iso_(r[0]), sid: r[1], name: r[2], cls: r[3], group: r[4], score: r[5], first: r[6], second: r[7], wrong: r[8], pct: r[9], achv: r[10], sec: r[11],
@@ -206,5 +227,5 @@ function doGet(e) {
       ans: r[SF.ans], mas: r[SF.mas], first: r[SF.first], fin: r[SF.fin] };
   });
   var control = readAll_('Results').map(function (r) { return { time: iso_(r[0]), group: r[1], name: r[2], cls: r[3], score: r[4], total: r[5], pct: r[6] }; });
-  return json_({ result: 'ok', students: students, answers: answers, analytics: c.analytics, outcomes: c.outcomes, control: control });
+  return { result: 'ok', students: students, answers: answers, analytics: c.analytics, outcomes: c.outcomes, control: control };
 }

@@ -113,7 +113,7 @@ tr.dt td{background:var(--ink-2);padding:12px 16px}
   <p style="color:#4a5c63;margin:6px 0 0">أدخلي الرقم السري لعرض النتائج</p>
   <form id="gate-form">
     <label for="pin" style="position:absolute;left:-9999px">الرقم السري</label>
-    <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]*" placeholder="••••">
+    <input id="pin" type="password" autocomplete="current-password" maxlength="64" placeholder="الرقم السري (8 خانات على الأقل)">
     <p class="err" id="gate-err" role="alert"></p>
     <button class="btn" id="gate-btn" type="submit" style="width:100%">دخول</button>
   </form>
@@ -176,7 +176,7 @@ tr.dt td{background:var(--ink-2);padding:12px 16px}
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxe4-j802adDynwcR75-XnkCC7Z4PTpBLwe_JPHepWQU_TYhgiQF8Or4zAto6Xzezws/exec';
 const $ = id => document.getElementById(id);
 const CLASSES = ['ثالث 3','ثالث 5','ثالث 6'];
-let D = {students:[],answers:[],analytics:[],outcomes:[],control:[]}, PIN = '';
+let D = {students:[],answers:[],analytics:[],outcomes:[],control:[]}, TOKEN = '';
 
 const OUTCOMES = [
  {id:'O1',name:'التعرف على النماذج الأساسية للتجارة الإلكترونية',content:'تمييز نماذج التبادل التجاري الثلاثة: شركة لشركة (B2B)، شركة لمستهلك (B2C)، ومستهلك لمستهلك (C2C)، وتطبيقاتها الواقعية مثل FBA وأمازون وإيباي.',bloom:'الفهم والتطبيق',pages:'100 - 101'},
@@ -188,11 +188,18 @@ const OUTCOMES = [
 ];
 const QMETA = [{"id":1,"oc":"O1","pg":"ص99","ph":"بوابة المحققة","t":"تقول لمى: «سمعت أن التجارة الإلكترونية تعني بيع المنتجات المادية فقط». ما التصحيح الصحيح؟"},{"id":2,"oc":"O2","pg":"ص100","ph":"بوابة المحققة","t":"ريم تريد شراء حقيبة من متجر إلكتروني، لكنها قلقة. أيّ مما يلي يُعدّ من عيوب التجارة الإلكت…"},{"id":3,"oc":"O1","pg":"ص101","ph":"بوابة المحققة","t":"متجر صغير يخزّن منتجاته الأكثر طلبًا في مخازن أمازون، وأمازون تغلّفها وتشحنها للمشترين وتق…"},{"id":4,"oc":"O1","pg":"ص101","ph":"ملف المتجر","t":"سارة باعت دراجتها المستعملة لمستهلكة أخرى عبر موقع للمزادات على الإنترنت مثل إيباي (eBay).…"},{"id":5,"oc":"O1","pg":"ص101","ph":"ملف المتجر","t":"مصنع ملابس يبيع منتجاته مباشرة للمستهلكين عبر موقعه الإلكتروني. أي نموذج يمثله؟"},{"id":6,"oc":"O1","pg":"ص100–101","ph":"ملف المتجر","t":"شركة تتبادل مع شركة أخرى أدلة المنتجات والمنتجات نفسها عبر منصة إلكترونية لإتمام الصفقات. …"},{"id":7,"oc":"O1","pg":"ص102","ph":"تحقيق السوق","t":"منصة متخصصة تستخدمها شركة جنرال إلكتريك (GE) لعرض البضائع والخدمات الموجهة لفئة محددة من ا…"},{"id":8,"oc":"O2","pg":"ص102","ph":"تحقيق السوق","t":"أيّ مما يلي مثال على السلع الافتراضية (Virtual goods) كما ورد في الكتاب؟"},{"id":9,"oc":"O2","pg":"ص100","ph":"تحقيق السوق","t":"متجر إلكتروني يرغب في التوسع خارج مدينته. أيّ ميزة للتجارة الإلكترونية تخدمه أكثر وفق الكت…"},{"id":10,"oc":"O2","pg":"ص106","ph":"تجربة التسوق","t":"في متجر My giftshop اخترتِ الدبابيس. ما الترتيب الصحيح للخطوات حتى يظهر المنتج في سلة المش…"},{"id":11,"oc":"O2","pg":"ص107","ph":"تجربة التسوق","t":"في صفحة المتجر ظهر سعر الدبابيس هكذا: 4,99 مشطوبًا ثم 3,99. ماذا يعني ذلك؟"},{"id":12,"oc":"O3","pg":"ص120","ph":"تجربة التسوق","t":"تريد نورة إضافة عنوانها في المتجر لإرسال المنتج إليه. ما الخطوات الصحيحة؟"},{"id":13,"oc":"O3","pg":"ص122–123","ph":"تجربة التسوق","t":"وصلتِ إلى صفحة إتمام الطلب وتريدين الدفع عند استلام المنتج. ما الإجراء الصحيح؟"},{"id":14,"oc":"O3","pg":"ص123","ph":"تجربة التسوق","t":"أنهت هدى طلبها من المتجر على جهاز مشترك في مركز مصادر التعلم. ما التصرف الأكثر أمانًا بعد …"},{"id":15,"oc":"O4","pg":"ص112","ph":"مختبر الدفع","t":"شركة ترسل أوامر الشراء والفواتير وتأكيدات الدفع إلكترونيًا إلى شركة أخرى بدلًا من الأوراق.…"},{"id":16,"oc":"O4","pg":"ص113","ph":"مختبر الدفع","t":"منظومة دفع وطنية في المملكة العربية السعودية تدعم عمليات الدفع عبر نقاط البيع والمتاجر الإ…"},{"id":17,"oc":"O4","pg":"ص113","ph":"مختبر الدفع","t":"لمست ليان هاتفها بجهاز الدفع في المتجر فتمت العملية دون إدخال البطاقة. ما التقنية المستخدم…"},{"id":18,"oc":"O4","pg":"ص115","ph":"مختبر الدفع","t":"تريد أم خالد طريقة دفع تُدخل فيها بيانات بطاقتها مرة واحدة فقط وتحافظ على سرية معلوماتها، …"},{"id":19,"oc":"O4","pg":"ص114–115","ph":"مختبر الدفع","t":"أي عبارة صحيحة عن أبل باي (Apple Pay)؟"},{"id":20,"oc":"O6","pg":"ص116","ph":"قلعة الأمان","t":"قبل إدخال بيانات بطاقتها، لاحظت ريما رابطين لنفس المتجر: http://shop.com و https://shop.co…"},{"id":21,"oc":"O6","pg":"ص118","ph":"قلعة الأمان","t":"ظهر في صفحة الدفع شعار «Verified by Visa». ماذا يعني هذا الشعار؟"},{"id":22,"oc":"O6","pg":"ص118","ph":"قلعة الأمان","t":"عُرض ختم «نورتون سيل» (Norton Seal) على متجر. متى يمكن عرض هذا الختم؟"},{"id":23,"oc":"O5","pg":"ص119","ph":"كشف الاحتيال","t":"وصل لجود إعلان لمتجر عنوانه: www.brand-sale.bargain يبيع ساعات أصلية بخصم 90%. ما إشارات ا…"},{"id":24,"oc":"O5","pg":"ص119","ph":"كشف الاحتيال","t":"متجر إلكتروني لا يعرض للتواصل إلا نموذج اتصال وبريدًا على ياهو أو جي ميل وليس بريدًا خاصًا…"},{"id":25,"oc":"O5","pg":"ص116، 119","ph":"كشف الاحتيال","t":"وصلت رسالة بريد تقول: «أرسلي رقم بطاقتك وكلمة المرور لتأكيد طلبك من متجرنا». ما التصرف الص…"}];
 
-async function load(pin){
-  if(!SCRIPT_URL) throw new Error('config');
-  const res = await fetch(SCRIPT_URL + '?action=results&pin=' + encodeURIComponent(pin));
-  const j = await res.json();
-  if(j.result === 'denied') throw new Error('denied');
+/* الإصدار 2: الرقم السري يُرسل مرة واحدة في جسم طلب POST ويُستبدل برمز جلسة مدته ساعة؛
+   لا يُحفظ الرقم في المتصفح ولا يمر في عنوان URL. */
+async function api(body){
+  const res = await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  return res.json();
+}
+async function serverVersion(){
+  try{ const j = await (await fetch(SCRIPT_URL)).json(); return j.v || 1; }catch(e){ return 0; }
+}
+async function load(){
+  const j = await api({action:'results', token:TOKEN});
+  if(j.result === 'denied') throw new Error('expired');
   if(j.result !== 'ok' || !j.students) throw new Error('server');
   D = j;
 }
@@ -201,17 +208,27 @@ $('gate-form').addEventListener('submit', async e=>{
   const pin = $('pin').value.trim();
   if(!pin){ $('gate-err').textContent='اكتبي الرقم السري.'; return; }
   $('gate-btn').disabled = true; $('gate-err').textContent='';
-  try{ await load(pin); PIN = pin; sessionStorage.setItem('tp', pin); openDash(); }
-  catch(err){
-    $('gate-err').textContent = err.message==='denied' ? 'الرقم السري غير صحيح.' :
-      err.message==='server' ? 'الرد غير متوقع. انشري نسخة جديدة من Apps Script ثم شغّلي setupSheets.' :
-      'تعذر الاتصال بالجدول. تأكدي من نشر Apps Script بصلاحية Anyone.';
+  try{
+    const v = await serverVersion();
+    if(v < 2) throw new Error(v===0 ? 'net' : 'old');
+    const r = await api({action:'login', pin});
+    if(r.result !== 'ok') throw new Error(r.result || 'server');
+    TOKEN = r.token; sessionStorage.setItem('tt', TOKEN);
+    await load(); openDash();
+  }catch(err){
+    const m = err.message;
+    $('gate-err').textContent = m==='denied' ? 'الرقم السري غير صحيح.' :
+      m==='locked' ? 'محاولات خاطئة كثيرة. حاولي بعد 15 دقيقة.' :
+      m==='nopin' ? 'لم يُضبط الرقم السري في Apps Script (Script properties ← TEACHER_PIN، 8 خانات على الأقل).' :
+      m==='old' ? 'نسخة Apps Script المنشورة قديمة. انسخي apps-script.gs الجديد وانشري نسخة جديدة (Manage deployments ← New version).' :
+      m==='net' ? 'تعذر الاتصال بالجدول. تأكدي من نشر Apps Script بصلاحية Anyone.' :
+      'الرد غير متوقع. انشري نسخة جديدة من Apps Script ثم شغّلي setupSheets.';
   }finally{ $('gate-btn').disabled=false; $('pin').value=''; }
 });
-$('logout').addEventListener('click',()=>{sessionStorage.removeItem('tp');PIN='';$('dash').classList.add('hidden');$('gate').classList.remove('hidden')});
+$('logout').addEventListener('click',()=>{api({action:'logout',token:TOKEN}).catch(()=>{});sessionStorage.removeItem('tt');TOKEN='';$('dash').classList.add('hidden');$('gate').classList.remove('hidden')});
 $('refresh').addEventListener('click',async()=>{
   $('refresh').disabled=true;
-  try{await load(PIN);openDash()}catch(e){$('status').textContent='تعذر التحديث.'}
+  try{await load();openDash()}catch(e){$('status').textContent='انتهت الجلسة أو تعذر التحديث. سجّلي الدخول مرة أخرى.'}
   $('refresh').disabled=false;
 });
 
@@ -331,7 +348,8 @@ $('csv').addEventListener('click',()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='نتائج-سوق-الأمان.csv';a.click();
 });
 
-(async()=>{ const p=sessionStorage.getItem('tp'); if(p){try{await load(p);PIN=p;openDash()}catch(e){sessionStorage.removeItem('tp')}} })();
+sessionStorage.removeItem('tp');   // تنظيف أي رقم محفوظ من الإصدار السابق
+(async()=>{ const t=sessionStorage.getItem('tt'); if(t){try{TOKEN=t;await load();openDash()}catch(e){sessionStorage.removeItem('tt');TOKEN=''}} })();
 </script>
 </body>
 </html>
