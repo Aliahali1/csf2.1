@@ -195,7 +195,9 @@ async function api(body){
   return res.json();
 }
 async function serverVersion(){
-  try{ const j = await (await fetch(SCRIPT_URL)).json(); return j.v || 1; }catch(e){ return 0; }
+  let res; try{ res = await fetch(SCRIPT_URL); }catch(e){ return 0; }          // لا اتصال
+  const txt = await res.text();
+  try{ const j = JSON.parse(txt); return j.v || 1; }catch(e){ return -1; }     // الرابط يعيد صفحة HTML لا بيانات
 }
 async function load(){
   const j = await api({action:'results', token:TOKEN});
@@ -210,7 +212,7 @@ $('gate-form').addEventListener('submit', async e=>{
   $('gate-btn').disabled = true; $('gate-err').textContent='';
   try{
     const v = await serverVersion();
-    if(v < 2) throw new Error(v===0 ? 'net' : 'old');
+    if(v < 2) throw new Error(v===0 ? 'net' : v===-1 ? 'html' : 'old');
     const r = await api({action:'login', pin});
     if(r.result !== 'ok') throw new Error(r.result || 'server');
     TOKEN = r.token; sessionStorage.setItem('tt', TOKEN);
@@ -221,7 +223,8 @@ $('gate-form').addEventListener('submit', async e=>{
       m==='locked' ? 'محاولات خاطئة كثيرة. حاولي بعد 15 دقيقة.' :
       m==='nopin' ? 'لم يُضبط الرقم السري في Apps Script (Script properties ← TEACHER_PIN، 8 خانات على الأقل).' :
       m==='old' ? 'نسخة Apps Script المنشورة قديمة. انسخي apps-script.gs الجديد وانشري نسخة جديدة (Manage deployments ← New version).' :
-      m==='net' ? 'تعذر الاتصال بالجدول. تأكدي من نشر Apps Script بصلاحية Anyone.' :
+      m==='net' ? 'تعذر الاتصال بخادم Apps Script (الشبكة أو الرابط). جرّبي فتح رابط /exec في المتصفح.' :
+      m==='html' ? 'رابط Apps Script يعيد صفحة لا بيانات: تأكدي أن Execute as = Me وWho has access = Anyone (وليس Anyone with Google account)، وأن الشفرة الجديدة محفوظة ومنشورة.' :
       'الرد غير متوقع. انشري نسخة جديدة من Apps Script ثم شغّلي setupSheets.';
   }finally{ $('gate-btn').disabled=false; $('pin').value=''; }
 });
